@@ -185,7 +185,7 @@ const CATS={"Culture générale":['culture_generale','geographie','histoire','sc
 let NET=[];
 async function loadNet(){NET=mem.get('net')||[];try{const d=await(await fetch('https://quizzapi.jomoreschi.fr/api/v2/quiz')).json();
   const l=d.quizzes.filter(x=>x.question&&x.answer&&x.badAnswers?.length===3&&x.question.length<190).map(x=>[String(x.question).trim(),String(x.answer).trim(),x.badAnswers.map(String),x.category,['facile','normal','difficile'].indexOf(x.difficulty)]);if(l.length>100){NET=l;mem.set('net',l)}}catch{}if(G?.phase==='lobby')drawHost()}
-const open_=x=>!/lequel|laquelle|lesquel|parmi|suivant|ces |cette|ci-dessous|image|photo|complét/i.test(x[0])&&/^[\p{L}\p{N}'’ .-]{1,26}$/u.test(x[1])&&x[1].split(' ').length<4; // se comprend sans les choix
+const open_=x=>!/lequel|laquelle|lesquel|parmi|suivant|ces |cette|ci-dessous|image|photo|complét|n['’](est|a|ont|existe|était|avait|y) ?.*pas|intrus|faux/i.test(x[0])&&/^[\p{L}\p{N}'’ .-]{1,26}$/u.test(x[1])&&x[1].split(' ').length<4; // se comprend sans les choix
 function pool(th,k){ // lv : niveau de 0 (facile) à 1 (dur)
   const b=QUIZ[th]?.[k]||[],own=b.map((x,i)=>({q:x[0],a:x[1],w:k==='c'?x.slice(2):[],alt:k==='c'?[]:x.slice(2),lv:i/b.length})),made=[];
   for(const L of LISTES[th]||[])L.l.forEach(([x,a],i)=>{if(k==='z'&&L.n)return;let w=[];
