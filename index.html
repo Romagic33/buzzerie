@@ -37,11 +37,19 @@ li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;f
 .buzz:not(:disabled)::before{animation:tourne 2.4s linear infinite}@keyframes tourne{to{transform:rotate(1turn)}}
 .buzz:active:not(:disabled){transform:translateY(8px);box-shadow:0 2px 0 #0a1246}
 .buzz:disabled{opacity:1}.buzz:disabled i{background:#5663b5;box-shadow:inset 0 0 0 7px #5663b5,inset 0 0 0 9.5px #dfe4ffa0;color:#dfe4ff;font-size:clamp(22px,7.6vw,31px)}
+/* Bouton d'arcade pour le quiz */
+.buzz.arc{border-radius:17%;background:radial-gradient(circle at 10% 10%,#0d1650 8px,#0000 8.6px),radial-gradient(circle at 90% 10%,#0d1650 8px,#0000 8.6px),radial-gradient(circle at 10% 90%,#0d1650 8px,#0000 8.6px),radial-gradient(circle at 90% 90%,#0d1650 8px,#0000 8.6px),var(--sun)}
+.buzz.arc::before{inset:9%;background:#0d1650;animation:none}.buzz.arc i{inset:14% 14% 19%;background:#1fc873;box-shadow:0 14px 0 #0b7a45;color:#0d1650;font-size:clamp(40px,15vw,60px);transition:transform .06s,box-shadow .06s}
+.buzz.arc::after{inset:19% 19% 24%;width:auto;height:auto;margin:0;background:none;border:9px solid #0000;border-top-color:#ffffffa0;transform:rotate(-42deg);pointer-events:none}
+.buzz.arc:active:not(:disabled){transform:none;box-shadow:0 10px 0 #0a1246}.buzz.arc:active:not(:disabled) i{transform:translateY(10px);box-shadow:0 4px 0 #0b7a45}
+.buzz.arc:disabled i{background:#5663b5;box-shadow:0 14px 0 #3a458c;color:#dfe4ff;font-size:clamp(20px,7vw,28px)}.buzz.arc:disabled::after{opacity:.3}
+dialog{border:0;border-radius:22px;padding:16px;background:var(--deep);color:#fff;width:min(94vw,440px)}dialog::backdrop{background:#0a1246d0}#cam{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;transform:scaleX(-1);background:#0b1450;margin-bottom:14px}
+.phb{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.phb button{flex:1 1 auto;min-height:46px;padding:8px 12px;font-size:16px}
 svg text{font-family:"Bagel Fat One",Impact,sans-serif}.logo{display:block;width:min(100%,340px);margin:0 auto;overflow:visible}
 .potes{display:block;width:calc(100% + 32px);max-width:440px;margin:-6px 0 0 calc(50% - min(50% + 16px,220px));overflow:visible}#bientot svg{display:block;width:200px;margin:10px auto}
 .av{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none!important;display:inline-grid;place-items:center;box-shadow:0 0 0 2px #fff;color:var(--ink);font-weight:800}.av.n{width:46px;height:46px;font-size:20px}.av.g{width:84px;height:84px;font-size:36px}.av.xl{width:min(44vw,130px);height:min(44vw,130px);font-size:56px;box-shadow:0 0 0 5px #fff}
 .qb{display:flex;justify-content:center;gap:16px;padding:20px 0 4px}.rg{width:16px;font-weight:600}
-.qui{display:flex;align-items:flex-end;gap:14px}.qui>div{flex:1}.photo{position:relative;flex:none;width:88px;height:88px;margin:0;border-radius:50%;border:3px dashed #fff;background:var(--deep);display:grid;place-items:center;cursor:pointer;overflow:hidden}.photo input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;height:100%}.photo:focus-within{outline:3px solid var(--sun);outline-offset:3px}.photo img{width:100%;height:100%;object-fit:cover}.photo.ok{border-style:solid}.lien{background:none;min-height:44px;padding:4px 0;text-decoration:underline;color:#fff}
+.qui{display:flex;align-items:flex-end;gap:14px}.qui>div{flex:1}.photo{padding:0;flex:none;width:88px;height:88px;margin:0;border-radius:50%;border:3px dashed #fff;background:var(--deep);display:grid;place-items:center;cursor:pointer;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.photo.ok{border-style:solid}.lien{background:none;min-height:44px;padding:4px 0;text-decoration:underline;color:#fff}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;text-align:center;margin:26px 0}.pod>div{display:grid;justify-items:center;gap:10px}.pod b{font-size:20px;overflow-wrap:anywhere;max-width:100%}.m{width:100%;border-radius:16px 16px 0 0;padding:16px 4px;color:var(--ink);font-weight:600}.m .big{display:block;font-size:42px}.m1{height:190px;background:var(--sun)}.m2{height:140px;background:#fff}.m3{height:105px;background:#ff8a80}
 .rd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:16px}.res{text-align:center;font-size:20px;font-weight:600}
 .lob{display:grid;gap:10px}#hpod:empty{display:none}.q{text-wrap:balance}
@@ -63,8 +71,10 @@ svg text{font-family:"Bagel Fat One",Impact,sans-serif}.logo{display:block;width
   <h1 data-logo></h1>
   <div id="scene" class="wide"></div>
   <form id="fjoin" class="wide" style="text-align:left">
-    <div class="qui"><label class="photo" id="lph"><input type="file" id="ph" accept="image/*" aria-label="Ajouter ta photo"><span id="phv"></span></label><div><label for="name" style="margin-top:0">Ton prénom</label><input id="name" maxlength="16" autocomplete="off"></div></div>
-    <p class="soft" style="margin:8px 0 0"><span id="phm"></span> <button type="button" class="lien" id="phx" hidden>L’enlever</button></p>
+    <div class="qui"><button type="button" class="photo" id="lph" aria-label="Prendre ta photo"><span id="phv" style="display:grid;place-items:center;width:100%;height:100%"></span></button><div><label for="name" style="margin-top:0">Ton prénom</label><input id="name" maxlength="16" autocomplete="off"></div></div>
+    <div class="phb"><button type="button" id="phc">Prendre une photo</button><button type="button" id="phg">Mes photos</button><button type="button" id="phx" hidden>L’enlever</button></div>
+    <input type="file" id="ph" accept="image/*" hidden><input type="file" id="ph2" accept="image/*" capture="user" hidden>
+    <dialog id="cdlg" aria-label="Prendre ta photo"><video id="cam" autoplay playsinline muted></video><div class="row"><button type="button" class="go" id="clic">Prendre la photo</button><button type="button" id="cx" style="background:var(--bg)">Annuler</button></div></dialog>
     <label for="code">Code de la partie</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="4 lettres">
     <p><button class="go wide">Rejoindre</button></p>
   </form>
@@ -498,7 +508,7 @@ function drawQuiz(r,q){
   const t=q.ok?'Bien joué !':q.mine==null?'Trop tard':'Raté',x=q.ok?`+${q.pts} point${q.pts>1?'s':''}`:`${q.k==='z'&&q.mine!=null||q.bet?'−'+q.pts+' point'+(q.pts>1?'s':'')+'. ':''}La réponse : ${esc(q.a)}`;
   $('pqr').innerHTML=d?q.ch?`<p class="res">${t}${q.ok?'':'.'} ${x}</p>`:`<div class="first"><div class="big">${t}</div>${x}</div>`:q.k==='m'&&q.mine!=null?'<p style="text-align:center;font-weight:600">Mise envoyée, la question arrive.</p>':q.mine!=null&&r.st==='ans'?'<p style="text-align:center;font-weight:600">Réponse envoyée, on attend les autres.</p>':'';
 }
-function paintB(){const r=V?.r;if(!r)return;const w=Math.ceil((cdEnd-Date.now())/1000),can=r.st==='open'&&w<=0&&r.nb>0;$('buzz').disabled=!can;$('btxt').textContent=can?'BUZZ':r.st==='open'&&r.nb<1?'Plus de buzz':r.st==='open'?'Attends '+w+' s':r.st==='buzz'?'Trop tard':r.st==='done'?'Terminé':'Prêt ?'}
+function paintB(){const r=V?.r;if(!r)return;$('buzz').classList.toggle('arc',!!V.q);const w=Math.ceil((cdEnd-Date.now())/1000),can=r.st==='open'&&w<=0&&r.nb>0;$('buzz').disabled=!can;$('btxt').textContent=can?'BUZZ':r.st==='open'&&r.nb<1?'Plus de buzz':r.st==='open'?'Attends '+w+' s':r.st==='buzz'?'Trop tard':r.st==='done'?'Terminé':'Prêt ?'}
 setInterval(paintB,200);
 $('pintro').onclick=e=>{const th=e.target.closest('[data-pk]')?.dataset.pk;if(th)send({t:'pick',th})};
 function drawPlayer(){
@@ -520,10 +530,16 @@ function drawPlayer(){
 
 /* Photo du joueur */
 let maPh=okPh(mem.get('photo'))?mem.get('photo'):'';
-function drawPh(){$('lph').className='photo'+(maPh?' ok':'');$('phv').innerHTML=maPh?`<img src="${maPh}" alt="Ta photo">`:'<svg viewBox="0 0 24 24" width="32" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8H7L9 5H15L17 8H21V19H3Z"/><circle cx="12" cy="13" r="3.6"/></svg>';$('phm').textContent=maPh?'Touche ta photo pour la changer.':'Touche le rond pour ajouter ta photo.';$('phx').hidden=!maPh;mem.set('photo',maPh)}
-$('ph').onchange=e=>{const f=e.target.files[0],u=f&&URL.createObjectURL(f),i=new Image();e.target.value='';if(!f)return;
-  i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.naturalWidth,i.naturalHeight);c.width=c.height=200;c.getContext('2d').drawImage(i,(i.naturalWidth-s)/2,(i.naturalHeight-s)*.4,s,s,0,0,200,200);maPh=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);net('');drawPh()};
-  i.onerror=()=>net('Cette photo ne s’ouvre pas. Essaie avec une autre.');i.src=u};
+function drawPh(){$('lph').className='photo'+(maPh?' ok':'');$('phc').textContent=maPh?'Reprendre la photo':'Prendre une photo';$('phv').innerHTML=maPh?`<img src="${maPh}" alt="Ta photo">`:'<svg viewBox="0 0 24 24" width="32" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8H7L9 5H15L17 8H21V19H3Z"/><circle cx="12" cy="13" r="3.6"/></svg>';$('phx').hidden=!maPh;mem.set('photo',maPh)}
+const coupe=(i,w,h)=>{const c=document.createElement('canvas'),s=Math.min(w,h);c.width=c.height=200;c.getContext('2d').drawImage(i,(w-s)/2,(h-s)*.4,s,s,0,0,200,200);maPh=c.toDataURL('image/jpeg',.8);net('');drawPh()};
+$('ph').onchange=$('ph2').onchange=e=>{const f=e.target.files[0],u=f&&URL.createObjectURL(f),i=new Image();e.target.value='';if(!f)return;
+  i.onload=()=>{coupe(i,i.naturalWidth,i.naturalHeight);URL.revokeObjectURL(u)};i.onerror=()=>net('Cette photo ne s’ouvre pas. Essaie avec une autre.');i.src=u};
+/* Téléphone : l'appareil photo s'ouvre. Ordinateur : la webcam, dans une petite fenêtre */
+$('phg').onclick=()=>$('ph').click();
+$('phc').onclick=$('lph').onclick=async()=>{if(matchMedia('(pointer:coarse)').matches||!navigator.mediaDevices?.getUserMedia)return $('ph2').click();
+  try{$('cam').srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});net('');$('cdlg').showModal()}catch{net('La caméra n’est pas accessible. Choisis plutôt une photo avec « Mes photos ».')}};
+$('cx').onclick=()=>$('cdlg').close();$('clic').onclick=()=>{const v=$('cam');if(v.videoWidth){coupe(v,v.videoWidth,v.videoHeight);$('cdlg').close()}};
+$('cdlg').onclose=()=>{$('cam').srcObject?.getTracks().forEach(t=>t.stop());$('cam').srcObject=null};
 $('phx').onclick=()=>{maPh='';drawPh()};drawPh();
 const visages=()=>{const p=V.players.find(x=>x.id===me.id);$('pav').innerHTML=av(p,'n');$('pl').innerHTML=V.phase==='lobby'?V.players.map(p=>`<li class="${p.on?'':'off'}">${av(p)}<span>${esc(p.n)}</span><b>${p.on?'prêt':'parti'}</b></li>`).join(''):'';$('pend').innerHTML=V.phase==='end'?podium(V.players):'';scores(V.players,V.phase,false)};
 $('name').value=mem.get('name')||'';$('code').value=/^#[A-Za-z]{4}$/.test(location.hash)?location.hash.slice(1).toUpperCase():'';
