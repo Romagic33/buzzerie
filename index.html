@@ -26,6 +26,7 @@ li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;f
 #net{background:var(--sun);color:var(--ink);font-weight:600;text-align:center;padding:10px 16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.panel .chips button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#roue{display:block;width:min(100%,380px);margin:14px auto;overflow:visible}#roue text{font:700 15px Outfit,sans-serif;fill:#0d1650}
 /* Buzzer */
 .home{display:grid;justify-items:center;text-align:center;gap:6px}
 .buzz{--s:min(74vw,320px);width:var(--s);height:var(--s);border-radius:50%;padding:0;position:relative;background:#0b1450;margin:22px auto;display:block;box-shadow:0 14px 0 #0008;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -93,8 +94,7 @@ li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;f
     <ul id="hplayers" style="text-align:left"></ul>
     <div class="panel" style="text-align:left"><h3 style="margin-top:0">À quoi on joue ?</h3><div class="chips" id="modes"></div>
       <div id="rounds"></div>
-      <h3>Quelle musique pour le blind test ?</h3><div class="chips" id="themes"></div>
-      <div id="solo"><h3>Combien de morceaux ?</h3><div class="chips" id="count"></div></div></div>
+      <div id="solo"><h3>Quelle musique ?</h3><div class="chips" id="themes"></div><h3>Combien de morceaux ?</h3><div class="chips" id="count"></div></div></div>
     <p><button class="go wide" id="start"></button></p>
   </div>
   <div id="hplay">
@@ -169,7 +169,7 @@ const NOEL=/no[eë]l|christmas|santa claus|sapin|jingle|xmas|divin enfant|snowma
 const SPE=["Johnny Hallyday","Jean-Jacques Goldman","Céline Dion","Michael Jackson","Queen","ABBA","Mylène Farmer","Indochine","Stromae","Daft Punk","Renaud","Rihanna","Madonna","Claude François"];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const finals=()=>[...new Set([...Object.keys(QUIZ),...(NET.length?Object.keys(CATS):[])])].slice(1);
-function draw1(l){const last=mem.get('lastth')||[],f=l.filter(t=>!last.includes(t)),t=rnd(f.length?f:l);mem.set('lastth',[t,...last].slice(0,8));return t}
+function draw1(l,k=8){const last=(mem.get('lastth')||[]).slice(0,k),f=l.filter(t=>!last.includes(t)),t=rnd(f.length?f:l);mem.set('lastth',[t,...(mem.get('lastth')||[])].slice(0,8));return t}
 function blind(n,name){const ths=G.rt?[draw1([...Object.keys(THEMES),...SPE])]:[...G.themes];return{k:'b',n,ths,name:ths.length===1?name+' : '+ths[0]:name}}
 const given=p=>p.ths?.length===1&&SPE.includes(p.ths[0]);
 const nap=ms=>new Promise(f=>setTimeout(f,ms));
@@ -233,7 +233,7 @@ const pl=id=>G.players.find(p=>p.id===id);
 const save=()=>mem.set('host',G);
 function stateFor(id){
   const r=G.r;
-  return{t:'state',phase:G.phase,players:pub(),rd:r&&{t:G.plan[G.ri].name,i:G.ri,n:G.plan.length},q:r?.type?quizFor(id,r):null,
+  return{t:'state',phase:G.phase,players:pub(),rd:r&&{it:r.st==='intro'?introFor(id):null,t:G.plan[G.ri].name,i:G.ri,n:G.plan.length},q:r?.type?quizFor(id,r):null,
     r:r&&{type:r.type,i:G.i,n:G.nn,st:r.st,fT:r.fT,fA:r.fA,nb:MAXB-(r.nb?.[id]||0),cd:Math.max(0,(r.cd[id]||0)-Date.now()),buzz:r.buzz&&{id:r.buzz.id,n:pl(r.buzz.id)?.n,left:Math.max(0,r.buzz.end-Date.now())},last:r.last&&{n:pl(r.last.id)?.n,ti:r.last.ti,ar:r.last.ar,okT:r.last.okT,okA:r.last.okA}}};
 }
 function quizFor(id,r){const q=G.qs[G.i],d=r.st==='done';return{k:q.k,q:q.q,ch:q.ch,pts:q.pts,left:r.st==='ans'||r.st==='open'?Math.max(0,r.end-Date.now()):0,tot:TEMPS[q.k],mine:r.ans[id]??null,a:d?q.a:null,ok:d?!!r.res[id]:null}}
@@ -242,8 +242,8 @@ function beep(f){try{const c=beep.c??=new AudioContext(),o=c.createOscillator(),
 
 function hostStart(old){
   const A='ABCDEFGHJKLMNPRSTUVWXYZ';
-  G=old||{code:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(''),phase:'lobby',players:[],songs:[],i:0,r:null,mode:'quiz',ns:[8,10,8,10],th:'Cinéma et séries',n:10,themes:['Années 80','Années 2000','Variété française']};
-  G.ns??=[8,10,8,10];G.mode??='quiz';G.th??='Cinéma et séries';G.used??=[];G.themes=G.themes.filter(t=>THEMES[t]||SPE.includes(t));loadNet();if(G.phase==='play'&&!G.plan){G.phase='lobby';G.r=null}
+  G=old||{code:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(''),phase:'lobby',players:[],songs:[],i:0,r:null,mode:'quiz',ns:[5,10,5,5,10],th:'Cinéma et séries',n:10,themes:['Années 80','Années 2000','Variété française']};
+  if(G.ns?.length!==5)G.ns=[5,10,5,5,10];G.mode??='quiz';G.th??='Cinéma et séries';G.used??=[];G.themes=G.themes.filter(t=>THEMES[t]||SPE.includes(t));loadNet();if(G.phase==='play'&&!G.plan){G.phase='lobby';G.r=null}
   show('host');awake();
   const url=location.href.split('#')[0]+'#'+G.code;
   $('hcode').textContent=G.code;$('hurl').textContent=url;
@@ -268,6 +268,7 @@ function onMsg(c,m){
     c.pid=id;links.set(id,c);return push();
   }
   const id=c.pid,r=G.r;if(!id)return;
+  if(m.t==='pick'){const P=G.plan?.[G.ri];if(r?.st==='intro'&&P.ty==='d'&&P.ch===id&&Object.keys(THEMES).includes(m.th))choose(m.th);return}
   if(m.t==='q'&&r?.st==='ans'&&m.i===G.i&&m.ri===G.ri&&r.ans[id]==null){r.ans[id]=G.qs[G.i].k==='c'?Math.max(0,Math.min(3,+m.a||0)):cut(m.a,80);if(G.players.filter(p=>links.has(p.id)).every(p=>r.ans[p.id]!=null))closeQ();else push();return}
   if(m.t==='buzz'&&r?.st==='open'&&m.i===G.i&&!(r.cd[id]>Date.now())&&(r.nb?.[id]||0)<MAXB){
     (r.nb??={})[id]=(r.nb[id]||0)+1;au.pause();clearTimeout(tEnd);r.rest=r.end-Date.now();r.st='buzz';r.last=null;r.buzz={id,end:Date.now()+(r.type?DQUIZ:DUREE)};beep(220);clearTimeout(to);to=setTimeout(()=>judge(id,'',''),(r.type?DQUIZ:DUREE)+1500);push();
@@ -296,8 +297,21 @@ function askQ(){stop();const q=G.qs[G.i],r=G.r={type:q.k,st:q.k==='z'?'open':'an
   tEnd=setTimeout(()=>{if(G.r!==r)return;if(r.st==='ans')closeQ();else if(r.st==='open')endQ()},TEMPS[q.k]+(q.k==='z'?0:1200));push()}
 /* Enchaînement des rounds */
 function beginRound(){stop();const p=G.plan[G.ri];G.i=0;G.songs=[];ahead=null;G.qs=p.k==='q'?pickQs(p.th,p.n):[];G.nn=p.k==='q'?G.qs.length:p.n;
-  if(G.plan.length<2)return round();G.r={st:'intro',fT:null,fA:null,buzz:null,cd:{},last:null,ans:{},res:{}};intro()}
-function intro(){push()} // seul l'organisateur lance le round
+  if(G.plan.length<2&&(p.k==='q'||p.ths))return round();
+  if(p.ty==='d'&&!p.ths){const on=G.players.filter(x=>links.has(x.id)),m=Math.min(...on.map(x=>x.s));p.ch=rnd(on.filter(x=>x.s===m))?.id}
+  G.r={st:'intro',fT:null,fA:null,buzz:null,cd:{},last:null,ans:{},res:{}};intro()}
+function intro(){if(G.r)G.r.spin=null;push()} // seul l'organisateur lance le round
+/* Roue des décennies, et choix du dernier au classement */
+const ROUE=Object.keys(THEMES).slice(0,9),TOURNE=5000;
+function choose(th){const P=G.plan[G.ri];if(G.r?.st!=='intro'||P.ths)return;P.ths=[th];P.name+=' : '+th;beep(880);push()}
+function spin(){const P=G.plan[G.ri],me=run;if(G.r.spin||P.ths)return;const th=draw1(ROUE,3);G.r.spin={i:ROUE.indexOf(th),t:Date.now()};push();setTimeout(()=>{if(me===run)choose(th)},TOURNE+300)}
+function introFor(id){const P=G.plan[G.ri];return{ty:P.ty,ok:P.k==='q'||!!P.ths,tourne:!!G.r.spin&&!P.ths,ch:P.ch?pl(P.ch)?.n:null,opts:P.ty==='d'&&!P.ths&&P.ch===id?Object.keys(THEMES):null}}
+function roue(){const n=ROUE.length,a=360/n,q=d=>[180*Math.sin(d*Math.PI/180),-180*Math.cos(d*Math.PI/180)].map(x=>x.toFixed(1)).join(' '),C=['#ffd83d','#ff8a80','#ffffff'];
+  return`<svg id="roue" viewBox="-190 -200 380 390" role="img" aria-label="Roue des décennies"><g id="disque">${ROUE.map((t,i)=>`<path d="M0 0L${q(i*a)}A180 180 0 0 1 ${q((i+1)*a)}Z" fill="${C[i%3]}" stroke="#0b1450" stroke-width="3"/><text transform="rotate(${(i+.5)*a-90}) translate(146 5)" text-anchor="end">${esc(t)}</text>`).join('')}</g><circle r="24" fill="#0b1450"/><path d="M-16 -200H16L0 -166Z" fill="#ee2b35" stroke="#0b1450" stroke-width="3"/></svg>`}
+(function tourner(){const g=$('disque');if(g&&G?.r){const P=G.plan[G.ri],s=G.r.spin,i=s?s.i:P.ths?ROUE.indexOf(P.ths[0]):-1,x=s?Math.min(1,(Date.now()-s.t)/TOURNE):1;g.setAttribute('transform','rotate('+(i<0?0:(2160-(i+.5)*360/ROUE.length)*(1-(1-x)**3))+')')}requestAnimationFrame(tourner)})();
+function drawIntro(P){const d=P.ty==='d',w=!P.ths&&P.k==='b';slots(null);$('hlast').innerHTML='';
+  $('hstate').innerHTML=`<div class="first"><div style="font-size:20px;font-weight:600">Round ${G.ri+1} sur ${G.plan.length}</div><div class="big">${esc(P.name)}</div><p style="margin-bottom:0">${d&&w?(P.ch?esc(pl(P.ch)?.n)+' ferme la marche : la musique se choisit sur son téléphone.':'Personne pour choisir : tirez au sort.'):P.ty==='r'&&w?(G.r.spin?'La roue tourne…':'Quelle décennie va sortir ?'):given(P)?'L’artiste est connu, il reste à trouver le titre : 1 point.':RULES[P.k]}</p></div>${P.ty==='r'?roue():''}`;
+  $('hbtn').innerHTML=!w?'<button class="go" data-do="next">Lancer le round</button>':d?'<button data-do="auto">Tirer au sort à sa place</button>':G.r.spin?'':'<button class="go" data-do="spin">Lancer la roue</button>'}
 const RULES={b:'Buzzez dès que vous reconnaissez : 1 point pour le titre, 1 pour l’artiste.',q:'D’abord des questions à choix, puis des réponses à écrire, et enfin le buzzer : +3 points si c’est juste, −3 si c’est faux.'};
 function give(k,id){const r=G.r,s=G.songs[G.i],p=pl(id);if(!p||r['f'+k]?.n)return;r['f'+k]={x:k==='T'?s.ti:s.ar,n:p.n};p.s++;if(r.last)r.last['ok'+k]=true;if(r.st!=='done'&&r.fT&&r.fA)r.st='done'}
 /* Déroulé automatique d'un morceau : recherche, 3 secondes, extrait, réponse, morceau suivant */
@@ -325,7 +339,7 @@ function late(){clearTimeout(tEnd);tEnd=setTimeout(()=>{if(G.r?.st==='open')reve
 au.onended=()=>{if(G?.r){G.r.over=true;if(G.r.st==='open'&&!G.r.type)reveal()}};
 function reveal(){const r=G.r,s=G.songs[G.i];r.fT??={x:s.ti};r.fA??={x:s.ar};r.st='done';finish();push()}
 function finish(){clearTimeout(tEnd);const me=run;if(!G.r.over)au.play().catch(()=>{});if(!hold)tNext=setTimeout(()=>{if(me===run)next()},SUITE)}
-function next(){stop();if(G.r?.st==='intro')round();else if(G.i+1<G.nn){G.i++;round()}else if(G.ri+1<G.plan.length){G.ri++;beginRound()}else{G.phase='end';G.r=null;push()}}
+function next(){if(G.r?.st==='intro'&&G.plan[G.ri].k==='b'&&!G.plan[G.ri].ths)return;stop();if(G.r?.st==='intro')round();else if(G.i+1<G.nn){G.i++;round()}else if(G.ri+1<G.plan.length){G.ri++;beginRound()}else{G.phase='end';G.r=null;push()}}
 setInterval(()=>{if(G?.r?.type){if(G.r.st!=='buzz')$('hbar').style.width=G.r.st==='done'?'0':Math.max(0,(G.r.end-Date.now())/TEMPS[G.r.type]*100)+'%'}else if(G?.r)$('hbar').style.width=(G.r.st==='open'||G.r.st==='buzz')&&au.duration?Math.max(0,100-au.currentTime/au.duration*100)+'%':'0'},150);
 
 function drawHost(){
@@ -337,16 +351,16 @@ function drawHost(){
     const tb=t=>`<button data-theme-n="${esc(t)}" aria-pressed="${!G.rt&&G.themes.includes(t)}">${esc(t)}</button>`;
     $('themes').innerHTML=`<button data-rt="1" aria-pressed="${!!G.rt}">Au hasard</button>${Object.keys(THEMES).map(tb).join('')}<span class="soft" style="flex-basis:100%;margin-top:8px">Spécial un artiste</span>${SPE.map(tb).join('')}`;
     $('count').innerHTML=[5,10,15,20].map(n=>`<button data-n="${n}" aria-pressed="${G.n===n}">${n}</button>`).join('');
-    const quiz=G.mode==='quiz',seg=(i,l)=>`<div class="chips">${l.map(n=>`<button data-rn="${i}" data-v="${n}" aria-pressed="${G.ns[i]===n}">${n}</button>`).join('')}</div>`;
-    $('modes').innerHTML=[['quiz','Soirée quiz, 4 rounds'],['solo','Blind test seul']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${G.mode===k}">${t}</button>`).join('');$('solo').hidden=quiz;
-    $('rounds').innerHTML=quiz?`<h3>Round 1 : blind test, combien de morceaux ?</h3>${seg(0,[3,5,8,10])}<h3>Round 2 : culture générale, combien de questions ?</h3>${seg(1,[5,10,15])}<h3>Round 3 : blind test, combien de morceaux ?</h3>${seg(2,[3,5,8,10])}<h3>Round 4 : quel thème ?</h3><div class="chips"><button data-qth="?" aria-pressed="${G.th==='?'}">Au hasard</button>${finals().map(t=>`<button data-qth="${esc(t)}" aria-pressed="${G.th===t}">${esc(t)}${spent(t)?' (déjà joué)':''}</button>`).join('')}</div><h3>Combien de questions ?</h3>${seg(3,[5,10,15])}`:'';
-    $('start').disabled=!links.size||!G.themes.length&&!G.rt;$('start').textContent=!links.size?'En attente d’un joueur':!G.themes.length&&!G.rt?'Choisis au moins un thème':'Lancer la partie';return;
+    const quiz=G.mode==='quiz',seg=(i,l)=>`<div class="chips">${l.map(n=>`<button data-rn="${i}" data-v="${n}" aria-pressed="${G.ns[i]===n}">${n||'Sans'}</button>`).join('')}</div>`;
+    $('modes').innerHTML=[['quiz','Soirée quiz'],['solo','Blind test seul']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${G.mode===k}">${t}</button>`).join('');$('solo').hidden=quiz;
+    $('rounds').innerHTML=quiz?`<h3>Blind test surprise : n’importe quelle musique</h3>${seg(0,[0,3,5,8,10])}<h3>Culture générale</h3>${seg(1,[0,5,10,15])}<h3>Blind test à la roue : une décennie au hasard</h3>${seg(2,[0,3,5,8,10])}<h3>Blind test du dernier : il choisit la musique</h3>${seg(3,[0,3,5,8,10])}<h3>Quiz final à thème</h3>${seg(4,[0,5,10,15])}<div class="chips" style="margin-top:10px"><button data-qth="?" aria-pressed="${G.th==='?'}">Au hasard</button>${finals().map(t=>`<button data-qth="${esc(t)}" aria-pressed="${G.th===t}">${esc(t)}${spent(t)?' (déjà joué)':''}</button>`).join('')}</div>`:'';
+    const vide=quiz?!G.ns.some(n=>n):!G.themes.length&&!G.rt;$('start').disabled=!links.size||vide;$('start').textContent=!links.size?'En attente d’un joueur':vide?(quiz?'Garde au moins un round':'Choisis au moins un thème'):'Lancer la partie';return;
   }
   if(!r)return;
   const P=G.plan[G.ri],many=G.plan.length>1,isQ=P.k==='q',q=G.qs?.[G.i],last=G.i+1>=G.nn&&G.ri+1>=G.plan.length;
   $('hround').textContent=(many?`Round ${G.ri+1}, ${P.name}. `:P.ths?.length===1?P.name+'. ':'')+(r.st==='intro'?'':`${isQ?'Question':'Morceau'} ${G.i+1} sur ${G.nn}`);
   $('hbarw').hidden=r.st==='intro';$('credit').textContent=isQ?'Une partie des questions vient de Quizz API, une base communautaire.':'Extraits de 30 secondes fournis par Deezer.';
-  if(r.st==='intro'){slots(null);$('hlast').innerHTML='';$('hstate').innerHTML=`<div class="first"><div style="font-size:20px;font-weight:600">Round ${G.ri+1} sur ${G.plan.length}</div><div class="big">${esc(P.name)}</div><p>${given(P)?'L’artiste est connu, il reste à trouver le titre : 1 point.':RULES[P.k]}</p></div>`;$('hbtn').innerHTML='<button class="go" data-do="next">Lancer le round</button>';return}
+  if(r.st==='intro')return drawIntro(P);
   if(isQ){slots(null);const d=r.st==='done',on=G.players.filter(p=>links.has(p.id)).length,na=Object.keys(r.ans).length;
     $('hstate').innerHTML=`<div class="q">${esc(q.q)}</div><p class="soft">${q.pts} point${q.pts>1?'s':''}${q.k==='z'?' à gagner ou à perdre':''}. ${q.k==='z'?'Au buzzer !':d?'':`${na} réponse${na>1?'s':''} sur ${on}`}</p>${q.ch?`<div class="ch">${q.ch.map(c=>`<div class="${d&&c===q.a?'ok':''}">${esc(c)}</div>`).join('')}</div>`:d?`<div class="first"><div class="big">${esc(q.a)}</div></div>`:''}${r.st==='buzz'?`<div class="first"><div class="big">${esc(pl(r.buzz.id)?.n)}</div>a buzzé, 10 secondes pour répondre</div>`:''}`;
     $('hlast').innerHTML=d?`<ul>${G.players.filter(p=>r.ans[p.id]!=null).map(p=>`<li><span>${esc(p.n)} : ${esc(q.k==='c'?q.ch[r.ans[p.id]]:r.ans[p.id]||'rien')}</span>${r.res[p.id]?`<b>+${q.pts}</b>`:q.k==='c'?'':`${r.miss[p.id]?`<b>−${q.pts}</b>`:''}<button data-okq="${esc(p.id)}">Accorder</button>`}</li>`).join('')||'<li><span>Personne n’a répondu.</span></li>'}</ul>`:'';
@@ -373,9 +387,12 @@ $('host').addEventListener('click',e=>{
   else if(d.do==='hold'){hold=true;clearTimeout(tNext);au.pause();push()}
   else if(d.do==='tap')play().catch(()=>{r.st='fail';push()});
   else if(d.do==='retry')round();
+  else if(d.do==='spin')spin();
+  else if(d.do==='auto')choose(rnd(Object.keys(THEMES)));
   else if(d.do==='reveal'&&r.st==='open')reveal();
 });
-$('start').onclick=()=>{unlock();au.src=MUET;au.play().catch(()=>{});G.phase='play';G.ri=0;G.used=[];hold=false;const fin=G.th==='?'?draw1(finals().filter(t=>!spent(t))):G.th;G.plan=G.mode==='solo'?[blind(G.n,'Blind test')]:[blind(G.ns[0],'Blind test'),{k:'q',n:G.ns[1],th:'Culture générale',name:'Culture générale'},blind(G.ns[2],'Blind test, la revanche'),{k:'q',n:G.ns[3],th:fin,name:'Spécial '+fin}];beginRound()};
+$('start').onclick=()=>{unlock();au.src=MUET;au.play().catch(()=>{});G.phase='play';G.ri=0;G.used=[];hold=false;const reste=finals().filter(t=>!spent(t)),fin=G.th==='?'?draw1(reste.length?reste:finals()):G.th,[a,b,c,d,e]=G.ns;
+  G.plan=G.mode==='solo'?[blind(G.n,'Blind test')]:[{k:'b',ty:'s',n:a,ths:Object.keys(THEMES),name:'Blind test surprise'},{k:'q',n:b,th:'Culture générale',name:'Culture générale'},{k:'b',ty:'r',n:c,ths:null,name:'La roue des décennies'},{k:'b',ty:'d',n:d,ths:null,name:'Le choix du dernier'},{k:'q',n:e,th:fin,name:'Spécial '+fin}].filter(p=>p.n);beginRound()};
 $('again').onclick=()=>{G.phase='lobby';G.songs=[];G.i=0;G.r=null;G.players.forEach(p=>p.s=0);push()};
 $('create').onclick=()=>hostStart();
 $('resume').onclick=()=>hostStart(mem.get('host'));
@@ -417,13 +434,14 @@ function drawQuiz(r,q){
 }
 function paintB(){const r=V?.r;if(!r)return;const w=Math.ceil((cdEnd-Date.now())/1000),can=r.st==='open'&&w<=0&&r.nb>0;$('buzz').disabled=!can;$('btxt').textContent=can?'BUZZ':r.st==='open'&&r.nb<1?'Plus de buzz':r.st==='open'?'Attends '+w+' s':r.st==='buzz'?'Trop tard':r.st==='done'?'Terminé':'Prêt ?'}
 setInterval(paintB,200);
+$('pintro').onclick=e=>{const th=e.target.closest('[data-pk]')?.dataset.pk;if(th)send({t:'pick',th})};
 function drawPlayer(){
   const r=V.r,m=V.players.find(p=>p.id===me.id);if(!m)return;
   $('pscore').textContent=V.phase==='lobby'?'':m.s+' pt'+(m.s>1?'s':'');
   $('plobby').hidden=V.phase!=='lobby';$('pplay').hidden=V.phase!=='play';scores(V.players,V.phase,false);
   if(!r){mine=qopen=false;$('fans').hidden=true;return}
   const q=V.q,inr=r.st==='intro';$('pround').textContent=(V.rd.n>1?`Round ${V.rd.i+1}, ${V.rd.t}. `:'')+(inr?'':`${q?'Question':'Morceau'} ${r.i+1} sur ${r.n}`+(q?`, ${q.pts} point${q.pts>1?'s':''}`:''));slots(q||inr?null:r);
-  $('pintro').hidden=!inr;if(inr)$('pintro').innerHTML=`<div class="first"><div style="font-size:20px;font-weight:600">Round ${V.rd.i+1} sur ${V.rd.n}</div><div class="big">${esc(V.rd.t)}</div><p style="margin-bottom:0">L’organisateur va lancer le round.</p></div>`;
+  $('pintro').hidden=!inr;if(inr){const t=V.rd.it||{};$('pintro').innerHTML=`<div class="first"><div style="font-size:20px;font-weight:600">Round ${V.rd.i+1} sur ${V.rd.n}</div><div class="big">${esc(V.rd.t)}</div><p style="margin-bottom:0">${t.opts?'Tu fermes la marche : à toi de choisir la musique !':t.tourne?'La roue tourne, regarde l’écran principal !':t.ty==='d'&&!t.ok?esc(t.ch||'Le dernier')+' choisit la musique…':t.ty==='r'&&!t.ok?'Une roue va choisir la décennie.':'L’organisateur va lancer le round.'}</p></div>${t.opts?`<div class="chips" style="margin-top:16px">${t.opts.map(o=>`<button data-pk="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}`}
   $('pq').hidden=!q;if(q)drawQuiz(r,q);else qopen=false;$('latitle').textContent=q?'Ta réponse':'Titre de la chanson';
   const my=r.buzz?.id===me.id;
   if(my&&!mine){mine=true;end=Date.now()+r.buzz.left;$('atitle').value=$('aartist').value='';$('wt').hidden=!!r.fT;$('wa').hidden=!!r.fA||!!q;$('fans').hidden=false;$(r.fT?'aartist':'atitle').focus();navigator.vibrate?.(120)}
