@@ -2,25 +2,25 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Blind test des potes</title>
-<meta name="description" content="Un blind test entre amis : chacun buzze sur son téléphone.">
+<title>Buzzerie</title>
+<meta name="description" content="Le blind test et le quiz entre potes : chacun buzze sur son téléphone.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* Une seule palette, de jour comme de nuit : bleu cobalt, buzzer rouge, jaune pour ce qui compte */
-:root{color-scheme:dark;--bg:#1b34c4;--deep:#12238c;--pale:#e9edff;--red:#ee2b35;--sun:#ffd83d;--ink:#0d1650}
+:root{color-scheme:dark;--bg:#1b34c4;--deep:#12238c;--pale:#e9edff;--red:#f0323a;--ok:#11834a;--ko:#c4182a;--sun:#ffd83d;--ink:#0d1650}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:#fff;font:17px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 300px,#3450ea,#3450ea00 min(75vw,560px)) var(--bg);color:#fff;font:17px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
 main{max-width:620px;margin:auto;padding:22px 16px 48px}
-h1,h2,.big{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1,h2,.big{font-family:"Bagel Fat One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
 h1{font-size:clamp(38px,11vw,60px)}h2{font-size:27px}h3{margin:26px 0 8px;font-size:18px}p{margin:8px 0 14px}
 button,input,a.b{font:inherit}button,a.b{cursor:pointer;min-height:48px;border:0;border-radius:14px;padding:10px 18px;background:var(--deep);color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .go{background:var(--sun);color:var(--ink);font-weight:800}.wide{width:100%}button:disabled{opacity:.45;cursor:default}
 input{width:100%;min-height:52px;font-size:18px;padding:8px 14px;border-radius:14px;border:0;background:#fff;color:var(--ink)}input::placeholder{color:#5d6796}
 label{display:block;font-weight:600;margin:14px 0 6px}:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}.panel{background:var(--deep);border-radius:22px;padding:18px;margin-top:16px}.panel button:not(.go),.panel a.b{background:var(--bg)}
-ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff26}li>span:first-child{flex:1;overflow-wrap:anywhere}li b{font-size:20px}
+ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff26}li>span:not(.av):not(.rg){flex:1;overflow-wrap:anywhere}li b{font-size:20px}
 li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;font-size:15px}
 [hidden]{display:none!important}
 #net{background:var(--sun);color:var(--ink);font-weight:600;text-align:center;padding:10px 16px}
@@ -28,19 +28,30 @@ li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;f
 .chips{display:flex;flex-wrap:wrap;gap:8px}.panel .chips button[aria-pressed=true]{background:#fff;color:var(--ink)}
 #roue{display:block;width:min(100%,380px);margin:14px auto;overflow:visible}#roue text{font:700 15px Outfit,sans-serif;fill:#0d1650}
 .flag{display:block;width:min(100%,300px);aspect-ratio:4/3;object-fit:cover;margin:14px auto;border-radius:10px;box-shadow:0 0 0 3px #ffffff40}
-/* Buzzer */
 .home{display:grid;justify-items:center;text-align:center;gap:6px}
-.buzz{--s:min(74vw,320px);width:var(--s);height:var(--s);border-radius:50%;padding:0;position:relative;background:#0b1450;margin:22px auto;display:block;box-shadow:0 14px 0 #0008;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.buzz i{position:absolute;inset:9% 9% 13%;border-radius:50%;background:radial-gradient(ellipse at 36% 20%,#ff9a92 0 9%,#ff9a9200 34%),var(--red);box-shadow:0 18px 0 #9c1019;display:grid;place-items:center;font:400 clamp(26px,8vw,40px)/1 "Dela Gothic One",Impact,sans-serif;color:#fff;transition:transform .06s,box-shadow .06s}
-.buzz:active:not(:disabled) i{transform:translateY(13px);box-shadow:0 5px 0 #9c1019}
-.buzz:disabled{opacity:1}.buzz:disabled i{background:#5663b5;box-shadow:0 18px 0 #3a458c;color:#dfe4ff;font-size:clamp(18px,5.4vw,26px);padding:16px}
-.mini{--s:190px;pointer-events:none}
+/* Buzzer : un vinyle qui tourne tant qu'on peut buzzer */
+.buzz{--s:min(76vw,300px);width:var(--s);height:var(--s);border-radius:50%;padding:0;position:relative;margin:20px auto 26px;display:block;background:repeating-radial-gradient(circle,#14162a 0 5px,#2b2f4c 5px 6.5px);box-shadow:0 10px 0 #0a1246;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .06s,box-shadow .06s}
+.buzz::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 318deg,#fff3 0 24deg,#fff0 24deg 180deg,#fff3 180deg 204deg,#fff0 204deg)}
+.buzz::after{content:"";position:absolute;left:50%;top:67%;width:6%;height:6%;margin-left:-3%;border-radius:50%;background:#14162a}
+.buzz i{position:absolute;inset:14.5%;border-radius:50%;background:var(--red);box-shadow:inset 0 0 0 7px var(--red),inset 0 0 0 9.5px #fffb;display:grid;place-items:center;font:400 clamp(44px,17vw,68px)/1 "Bagel Fat One",Impact,sans-serif;color:#fff}
+.buzz:not(:disabled)::before{animation:tourne 2.4s linear infinite}@keyframes tourne{to{transform:rotate(1turn)}}
+.buzz:active:not(:disabled){transform:translateY(8px);box-shadow:0 2px 0 #0a1246}
+.buzz:disabled{opacity:1}.buzz:disabled i{background:#5663b5;box-shadow:inset 0 0 0 7px #5663b5,inset 0 0 0 9.5px #dfe4ffa0;color:#dfe4ff;font-size:clamp(22px,7.6vw,31px)}
+svg text{font-family:"Bagel Fat One",Impact,sans-serif}.logo{display:block;width:min(100%,340px);margin:0 auto;overflow:visible}
+.potes{display:block;width:calc(100% + 32px);max-width:440px;margin:-6px -16px 0;overflow:visible}#bientot svg{display:block;width:200px;margin:10px auto}
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none!important;display:inline-grid;place-items:center;box-shadow:0 0 0 2px #fff;color:var(--ink);font-weight:800}.av.n{width:46px;height:46px;font-size:20px}.av.g{width:84px;height:84px;font-size:36px}.av.xl{width:min(44vw,130px);height:min(44vw,130px);font-size:56px;box-shadow:0 0 0 5px #fff}
+.qb{display:flex;justify-content:center;gap:16px;padding:20px 0 4px}.rg{width:16px;font-weight:600}
+.qui{display:flex;align-items:flex-end;gap:14px}.qui>div{flex:1}.photo{position:relative;flex:none;width:88px;height:88px;margin:0;border-radius:50%;border:3px dashed #fff;background:var(--deep);display:grid;place-items:center;cursor:pointer;overflow:hidden}.photo input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;height:100%}.photo:focus-within{outline:3px solid var(--sun);outline-offset:3px}.photo img{width:100%;height:100%;object-fit:cover}.photo.ok{border-style:solid}.lien{background:none;min-height:44px;padding:4px 0;text-decoration:underline;color:#fff}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;text-align:center;margin:26px 0}.pod>div{display:grid;justify-items:center;gap:10px}.pod b{font-size:20px;overflow-wrap:anywhere;max-width:100%}.m{width:100%;border-radius:16px 16px 0 0;padding:16px 4px;color:var(--ink);font-weight:600}.m .big{display:block;font-size:42px}.m1{height:190px;background:var(--sun)}.m2{height:140px;background:#fff}.m3{height:105px;background:#ff8a80}
+.rd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:16px}.res{text-align:center;font-size:20px;font-weight:600}
+.lob{display:grid;gap:10px}#hpod:empty{display:none}.q{text-wrap:balance}
+@media(min-width:900px){main.host{max-width:1140px}.lob{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:44px;align-items:center}#host.jeu{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:0 48px;align-items:center;min-height:calc(100vh - 90px)}#host.jeu h2{font-size:40px}#host.jeu #credit{grid-column:1/-1}#host.fin{max-width:760px;margin:auto}#host .av.xl{width:200px;height:200px;font-size:84px}#host.fin .av.xl{width:120px;height:120px;font-size:50px}#host .q{font-size:38px}#host .first .big{font-size:52px}}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .slot{background:var(--deep);border-radius:16px;padding:12px 14px;min-height:84px}.slot b{display:block;font-size:19px;overflow-wrap:anywhere}.slot.ok{background:#fff;color:var(--ink)}.slot small{font-size:14px}
 .bar{height:14px;border-radius:9px;background:#0006;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:var(--sun);width:100%}
-.code{font:400 clamp(44px,15vw,76px)/1 "Dela Gothic One",Impact,sans-serif;letter-spacing:.06em;color:var(--sun)}
+.code{font:400 clamp(44px,15vw,76px)/1 "Bagel Fat One",Impact,sans-serif;letter-spacing:.06em;color:var(--sun)}
 #qr{background:#fff;border-radius:18px;padding:12px;width:190px;margin:14px auto}#qr svg{display:block;width:100%;height:auto}
-.q{font-size:clamp(24px,6.4vw,34px);line-height:1.2;font-weight:800;margin:10px 0 4px}.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.ch>*{min-height:84px;border-radius:16px;padding:12px;font-size:19px;font-weight:600;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;background:var(--deep);color:#fff}.ch .pick{background:#fff;color:var(--ink)}.ch .ok{background:var(--sun);color:var(--ink)}.ch button:disabled:not(.pick):not(.ok){opacity:.55}.ch .pick,.ch .ok{opacity:1!important}
+.q{font-size:clamp(24px,6.4vw,34px);line-height:1.2;font-weight:800;margin:10px 0 4px}.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.ch>*{min-height:84px;border-radius:16px;padding:12px;font-size:19px;font-weight:600;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;background:var(--deep);color:#fff}.ch .pick{background:#fff;color:var(--ink)}.ch .ok{background:var(--ok);color:#fff}.ch .ko{background:var(--ko);color:#fff}.ch button:disabled:not(.pick):not(.ok):not(.ko){opacity:.55}.ch .pick,.ch .ok,.ch .ko{opacity:1!important}
 .first{background:var(--sun);color:var(--ink);border-radius:22px;padding:24px 18px;text-align:center;margin-top:18px}.first .big{font-size:36px;overflow-wrap:anywhere}
 </style>
 </head>
@@ -49,10 +60,11 @@ li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;f
 <main>
 
 <section id="home" class="home">
-  <h1>Blind test des potes</h1>
-  <div class="buzz mini" aria-hidden="true"><i>BUZZ</i></div>
+  <h1 data-logo></h1>
+  <div id="scene" class="wide"></div>
   <form id="fjoin" class="wide" style="text-align:left">
-    <label for="name">Ton prénom</label><input id="name" maxlength="16" autocomplete="off">
+    <div class="qui"><label class="photo" id="lph"><input type="file" id="ph" accept="image/*" aria-label="Ajouter ta photo"><span id="phv"></span></label><div><label for="name" style="margin-top:0">Ton prénom</label><input id="name" maxlength="16" autocomplete="off"></div></div>
+    <p class="soft" style="margin:8px 0 0"><span id="phm"></span> <button type="button" class="lien" id="phx" hidden>L’enlever</button></p>
     <label for="code">Code de la partie</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="4 lettres">
     <p><button class="go wide">Rejoindre</button></p>
   </form>
@@ -61,10 +73,11 @@ li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;f
 </section>
 
 <section id="player" hidden>
-  <div class="row" style="align-items:center"><h2 id="pname"></h2><b id="pscore" style="text-align:right;font-size:22px"></b></div>
+  <div class="row" style="align-items:center"><span id="pav" style="flex:none"></span><h2 id="pname"></h2><b id="pscore" style="text-align:right;font-size:22px"></b></div>
   <div id="plobby">
-    <p style="font-size:22px;font-weight:600">C’est bon, tu es dans la partie.</p>
-    <p>La musique sortira de l’écran principal. Garde ce téléphone en main : le premier qui buzze doit répondre vite.</p>
+    <div id="bientot"></div>
+    <div class="first" style="margin-top:0"><div class="big" style="font-size:27px">C’est bon, tu es dans la partie</div><p style="margin-bottom:0">La musique sortira de l’écran principal. Garde ce téléphone en main.</p></div>
+    <h3>Joueurs</h3><ul id="pl"></ul>
   </div>
   <div id="pplay">
     <p id="pround" class="soft" style="margin-bottom:0"></p>
@@ -79,25 +92,27 @@ li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;f
     <input id="ghost" aria-hidden="true" tabindex="-1" autocomplete="off" style="position:fixed;top:40%;left:0;width:1px;min-height:1px;height:1px;padding:0;opacity:0;pointer-events:none">
     <form id="fans" hidden>
       <h2 style="margin-top:22px">À toi, vite !</h2><div class="bar"><i id="tbar"></i></div>
-      <div id="wt"><label for="atitle" id="latitle">Titre de la chanson</label><input id="atitle" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
-      <div id="wa"><label for="aartist">Artiste</label><input id="aartist" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></div>
+      <div id="wa"><label for="aartist">Artiste</label><input id="aartist" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
+      <div id="wt"><label for="atitle" id="latitle">Titre de la chanson</label><input id="atitle" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></div>
       <p><button class="go wide">Valider</button></p>
     </form>
   </div>
+  <div id="pend"></div>
   <div data-scores></div>
 </section>
 
 <section id="host" hidden>
-  <div id="hlobby" style="text-align:center">
-    <h2>Rejoignez la partie</h2>
+  <div id="hlobby" class="lob" style="text-align:center"><div>
+    <div data-logo></div><h3>Rejoignez la partie</h3>
     <div id="qr"></div><div class="code" id="hcode"></div>
     <p class="soft" id="hurl" style="overflow-wrap:anywhere"></p>
-    <ul id="hplayers" style="text-align:left"></ul>
+    <ul id="hplayers" style="text-align:left"></ul></div><div>
     <div class="panel" style="text-align:left"><h3 style="margin-top:0">À quoi on joue ?</h3><div class="chips" id="modes"></div>
       <div id="rounds"></div>
       <div id="solo"><h3>Quelle musique ?</h3><div class="chips" id="themes"></div><h3>Combien de morceaux ?</h3><div class="chips" id="count"></div></div></div>
     <p><button class="go wide" id="start"></button></p>
-  </div>
+  </div></div>
+  <div id="hpod" style="text-align:center"></div>
   <div id="hplay">
     <p class="soft" id="hround" style="margin:0"></p>
     <audio id="au" preload="auto"></audio>
@@ -124,7 +139,7 @@ const cut=(s,n)=>String(s??'').trim().slice(0,n);
 const mem={get(k){try{return JSON.parse(localStorage.getItem('bt-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('bt-'+k,JSON.stringify(v))}catch{}}};
 const rid=()=>Math.random().toString(36).slice(2,10);
 const net=m=>{$('net').hidden=!m;$('net').textContent=m||''};
-const show=v=>['home','player','host'].forEach(x=>$(x).hidden=x!==v);
+const show=v=>['home','player','host'].forEach(x=>$(x).hidden=x!==v)&&0||(document.querySelector('main').className=v);
 const peerNew=id=>id?new Peer(id,window.PEER_OPTS):new Peer(window.PEER_OPTS);
 const awake=async()=>{try{await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('home').hidden)awake()});
@@ -142,9 +157,42 @@ function good(ans,ref,artist){
   const w=r.split(' ');return w.length>1&&w.at(-1).length>3&&near(a,w.at(-1)); // nom de famille seul
 }
 
+/* ---------- Dessins : logo, potes, visages ---------- */
+const D=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`,O=(x,y,r,f,s=r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${s}" fill="${f}"/>`,Z=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,T=(t,s)=>`<g transform="${t}">${s}</g>`;
+const N='#0b1450',W='#fff',K='#1a1418';
+const dome=(a='#f0323a',b='#b3101c',t='')=>O(160,232,166,'#0a124655',36)+D('M14 182V204A146 48 0 0 0 306 204V182Z',N)+O(160,182,146,'#1b2a86',48)+D('M38 166V178A122 38 0 0 0 282 178V166Z','#aab4e6')+O(160,166,122,'#eef1ff',38)+D('M52 160C52 40 268 40 268 160A108 32 0 0 1 52 160Z',a)+D('M100 178A108 32 0 0 0 268 160C268 128 252 102 230 88C250 130 200 176 100 178Z',b)+D('M84 112C96 82 128 72 156 72C130 82 108 96 98 120C94 128 80 124 84 112Z','#ffffffb0')+(t&&`<text x="160" y="146" text-anchor="middle" font-size="36" fill="#fff">${t}</text>`);
+const logo=()=>{const l=[['B',-168.9,11.3,-14.6],['u',-109.3,4.7,-.9],['z',-55.6,1.2,-7.5],['z',-3,0,5.9],['e',49.6,1,-1.8],['r',100,4,7.5],['ı',136.3,7.3,3.2],['e',174.9,12.1,13.9]].map(([c,x,y,r])=>`<text transform="translate(${x} ${y}) rotate(${r})">${c}</text>`).join('');
+  return`<svg class="logo" viewBox="-226 -89 448 127" role="img" aria-label="Buzzerie" font-size="100" text-anchor="middle"><g fill="#0b1450" stroke="#0b1450" stroke-width="12" stroke-linejoin="round">${T('translate(0 9)',l)}${l}</g><g fill="#fff">${l}</g>${T('rotate(3 139 -50) translate(139.5 -50) scale(.12) translate(-160 -200)',dome())}</svg>`};
+const tete=(x,y,k,h,p,t,arriere,avant,face)=>T(`translate(${x} ${y}) scale(${k})`,arriere+D('M-44 130V62C-44 42 -24 38 0 38C24 38 44 42 44 62V130Z',t)+D('M-10 20H10V40A10 8 0 0 1 -10 40Z',p)+O(-24,3,5,p,7)+O(24,3,5,p,7)+O(0,0,24,p,28)+D(avant,h)+face);
+const yeux=d=>O(d-8,0,3.2,K)+O(d+8,0,3.2,K),rire=Z('M-14 0Q-9 -7 -4 0M4 0Q9 -7 14 0',K,3)+D('M-11 9H11C11 24 -11 24 -11 9Z','#5a0d18')+D('M-9 9H9V13H-9Z',W);
+const tel=(x,y,r,c,w=30)=>T(`translate(${x} ${y}) rotate(${r})`,`<rect x="${-w/2}" y="${-w*.8}" width="${w}" height="${w*1.6}" rx="5.5" fill="${c}" stroke="#fff" stroke-width="2"/>`+O(9-w/2,9-w*.8,3.5,W));
+const tient=(x,y,t,p,c,e=30)=>Z([-1,1].map(s=>`M${x+s*e} ${y-14}C${x+s*(e+8)} ${y+16} ${x+s*28} ${y+18} ${x+s*18} ${y+7}`).join(''),t,17)+O(x-17,y+4,9.5,p)+O(x+17,y+4,9.5,p)+tel(x,y-4,0,c)+Z([-3,4,11].map(d=>`M${x-17} ${y+d}H${x-8}M${x+17} ${y+d}H${x+8}`).join(''),p,6);
+const biere=(x,y,k,s=1)=>T(`translate(${x} ${y}) scale(${k*s} ${k})`,Z('M12 -30H20A7 7 0 0 1 27 -23V-13A7 7 0 0 1 20 -6H12',W,5)+D('M-14 -30H14V-2A14 4 0 0 1 -14 -2Z','#eaf0ff')+D('M-11 -30H11V-3A11 3 0 0 1 -11 -3Z','#f39a1e')+Z('M-5 -22V-7M4 -22V-7','#ffc65c',3)+D('M-15 -31C-20 -40 -10 -46 -6 -41C-3 -49 8 -48 8 -41C15 -45 20 -36 14 -31C10 -26 6 -31 3 -28C-2 -24 -6 -31 -9 -28C-12 -26 -14 -29 -15 -31Z',W));
+const potes=()=>{const r='#f7a98c',b='#d79a3a',v='#16a37a',m='#f6d0b0',c='M-24 0C-28 -36 28 -36 24 0C18 -14 8 -16 -2 -15C-12 -14 -20 -10 -24 0Z';
+  return`<svg class="potes" viewBox="0 -10 390 320" role="img" aria-label="Cinq potes autour d’une table avec des bières, sur leur téléphone ; l’un d’eux, furieux, jette le sien"><clipPath id="ht"><path d="M-30 -30H420V238H-30Z"/></clipPath><g clip-path="url(#ht)">`
+  +tete(195,66,.95,b,r,v,'','M-24 0C-28 -36 28 -36 24 0C16 -15 -12 -16 -24 0Z',D('M-23.5 4C-24 40 24 40 23.5 4C20 13 11 10 0 9C-11 10 -20 13 -23.5 4Z',b)+O(-15,9,6,'#e0452f80')+O(15,9,6,'#e0452f80')+Z('M-16 -10L-4 -4M16 -10L4 -4',K,4)+O(-8,1,3,K)+O(8,1,3,K)+D('M-11 25C-11 11 11 11 11 25Z','#5a0d18')+D('M-8 17C-5 13 5 13 8 17Z',W))
+  +Z('M164 114C140 106 134 86 142 66M226 114C250 104 258 82 252 58',v,22)+O(145,54,12,m)+O(254,45,10.5,m)+Z('M254 45L252 27M254 45L261 28M254 45L269 35M254 45L244 30',m,6.5)
+  +tete(108,98,.98,'#1d1420','#d99e76',W,D('M-30 52V-4C-30 -40 30 -40 30 -4V52Z','#1d1420'),'M-24 2C-24 -34 24 -34 24 2C16 -4 4 -10 0 -18C-4 -8 -14 -2 -24 2Z',yeux(2)+O(0,15,6,'#5a0d18',8))
+  +tete(284,98,.98,'#3a1d12','#8d5a3b','#ff8a80',O(0,-12,35,'#3a1d12'),'M-24 -2C-20 -26 20 -26 24 -2C14 -14 -14 -14 -24 -2Z',rire)
+  +tete(42,142,1.06,'#5a2f1c','#f2c29b','#ff9f43','',c,yeux(2)+Z('M-8 12Q2 20 11 9',K,3))
+  +tete(350,142,1.06,'#b3341f','#ffd9bf','#b79cff',O(0,-37,13,'#b3341f'),'M-24 1C-27 -34 27 -34 24 1C20 -16 10 -19 0 -19C-10 -19 -20 -16 -24 1Z',rire)
+  +'</g>'+D('M-8 226V246A203 62 0 0 0 398 246V226Z','#b98a00')+O(195,226,203,'#ffd83d',62)+O(195,224,186,'#ffe373',52)
+  +biere(158,186,.8)+T('translate(139 170) scale(.35)',dome())+tient(112,178,W,'#d99e76','#7a3cff',28)+tient(280,178,'#ff8a80','#8d5a3b',N,28)+biere(80,200,.8)+biere(312,200,.8,-1)
+  +tient(52,222,'#ff9f43','#f2c29b',N)+tient(340,222,'#b79cff','#ffd9bf','#16805a')+biere(100,258,.95)+biere(292,258,.95,-1)
+  +Z('M266 28C272 20 280 14 290 11M274 42C282 36 288 33 296 32M260 14C264 8 269 3 276 0',W,4)+tel(322,18,38,'#f0323a',28)+[[160,28,6],[150,18,8],[138,6,5],[229,24,5],[236,12,7]].map(a=>O(...a,W)).join('')+'</svg>'};
+document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=logo());$('scene').innerHTML=potes();$('bientot').innerHTML=`<svg viewBox="0 20 320 250" aria-hidden="true">${dome('#7683cc','#5260ad','Bientôt')}</svg>`;
+
+/* ---------- Photos : réduites sur le téléphone, envoyées seulement aux joueurs de la partie ---------- */
+const PH=new Map(),okPh=x=>typeof x==='string'&&x.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x);
+const av=(p,c='')=>!p?'':PH.has(p.id)?`<img class="av ${c}" src="${PH.get(p.id)}" alt="">`:`<span class="av ${c}" aria-hidden="true" style="background:hsl(${[...p.id].reduce((a,x)=>a*7+x.charCodeAt(0)&1023,0)%360} 75% 80%)">${esc([...p.n][0]?.toUpperCase())}</span>`;
+const setPh=(id,x)=>okPh(x)?PH.set(id,x):PH.delete(id);
+/* Podium de fin */
+function podium(pl,tous){const l=[...pl].sort((a,b)=>b.s-a.s),w=l.filter(p=>p.s===l[0].s),rg=p=>1+l.filter(x=>x.s>p.s).length;if(!w.length)return'';const t=w.length>1?'Égalité en tête !':esc(w[0].n)+' gagne !';
+  return tous?`<h1>${t}</h1><div class="pod">${[1,0,2].filter(i=>l[i]).map(i=>`<div>${av(l[i],i?'g':'xl')}<b>${esc(l[i].n)}</b><div class="m m${rg(l[i])}"><span class="big">${rg(l[i])}</span>${l[i].s} pt${Math.abs(l[i].s)>1?'s':''}</div></div>`).join('')}</div>`:`<div class="qb">${w.slice(0,3).map(p=>av(p,'xl')).join('')}</div><div class="first"><div style="font-size:19px;font-weight:600">Partie terminée</div><div class="big">${t}</div></div>`}
+
 /* ---------- Affichage commun ---------- */
-function slots(r){all('[data-slots]').forEach(d=>d.innerHTML=r?['T','A'].map(k=>{const f=r['f'+k];return`<div class="slot ${f?'ok':''}"><small>${k==='T'?'Titre':'Artiste'}</small><b>${f?esc(f.x):'À trouver'}</b>${f?`<small>${f.g?'C’est donné':f.n?'Trouvé par '+esc(f.n):'Personne n’a trouvé'}</small>`:''}</div>`}).join(''):'')}
-function scores(pl,phase,host){all('[data-scores]').forEach(d=>d.innerHTML=phase==='lobby'?'':`<h3>${phase==='end'?'Classement final':'Scores'}</h3><ul>${[...pl].sort((a,b)=>b.s-a.s).map((p,i)=>`<li class="${p.on?'':'off'}"><span>${i+1}. ${esc(p.n)}${p.on?'':' (déconnecté)'}</span>${host?`<button data-pt="-1" data-id="${esc(p.id)}" aria-label="Enlever un point à ${esc(p.n)}">−</button>`:''}<b>${p.s}</b>${host?`<button data-pt="1" data-id="${esc(p.id)}" aria-label="Ajouter un point à ${esc(p.n)}">+</button>`:''}</li>`).join('')}</ul>`)}
+function slots(r){all('[data-slots]').forEach(d=>d.innerHTML=r?['A','T'].map(k=>{const f=r['f'+k];return`<div class="slot ${f?'ok':''}"><small>${k==='T'?'Titre':'Artiste'}</small><b>${f?esc(f.x):'À trouver'}</b>${f?`<small>${f.g?'C’est donné':f.n?'Trouvé par '+esc(f.n):'Personne n’a trouvé'}</small>`:''}</div>`}).join(''):'')}
+function scores(pl,phase,host){all('[data-scores]').forEach(d=>d.innerHTML=phase==='lobby'?'':`<h3>${phase==='end'?'Classement final':'Scores'}</h3><ul>${[...pl].sort((a,b)=>b.s-a.s).map((p,i)=>`<li class="${p.on?'':'off'}"><span class="rg">${i+1}</span>${av(p)}<span>${esc(p.n)}${p.on?'':' (déconnecté)'}</span>${host?`<button data-pt="-1" data-id="${esc(p.id)}" aria-label="Enlever un point à ${esc(p.n)}">−</button>`:''}<b>${p.s}</b>${host?`<button data-pt="1" data-id="${esc(p.id)}" aria-label="Ajouter un point à ${esc(p.n)}">+</button>`:''}</li>`).join('')}</ul>`)}
 
 /* ---------- Musique : un artiste au hasard, puis un de ses titres les plus écoutés ---------- */
 const THEMES={
@@ -250,7 +298,7 @@ function beep(f){try{const c=beep.c??=new AudioContext(),o=c.createOscillator(),
 function hostStart(old){
   const A='ABCDEFGHJKLMNPRSTUVWXYZ';
   G=old||{code:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(''),phase:'lobby',players:[],songs:[],i:0,r:null,mode:'quiz',ns:[5,10,5,5,10],th:'Cinéma et séries',n:10,themes:['Années 80','Années 2000','Variété française']};
-  if(G.ns?.length!==5)G.ns=[5,10,5,5,10];G.mode??='quiz';G.th??='Cinéma et séries';G.used??=[];G.themes=G.themes.filter(t=>THEMES[t]||SPE.includes(t));loadNet();if(G.phase==='play'&&!G.plan){G.phase='lobby';G.r=null}
+  if(G.ns?.length!==5)G.ns=[5,10,5,5,10];G.mode??='quiz';G.th??='Cinéma et séries';G.used??=[];PH.clear();G.players.forEach(p=>setPh(p.id,p.ph));G.themes=G.themes.filter(t=>THEMES[t]||SPE.includes(t));loadNet();if(G.phase==='play'&&!G.plan){G.phase='lobby';G.r=null}
   show('host');awake();
   const url=location.href.split('#')[0]+'#'+G.code;
   $('hcode').textContent=G.code;$('hurl').textContent=url;
@@ -272,7 +320,8 @@ function onMsg(c,m){
   if(m.t==='join'){
     const id=cut(m.id,20),n=cut(m.n,16)||'Joueur';if(!/^[a-z0-9]+$/.test(id))return;
     let p=pl(id);if(!p){if(G.players.length>=30)return;p={id,n,s:0};G.players.push(p)}p.n=n;
-    c.pid=id;links.set(id,c);return push();
+    const ph=okPh(m.ph)?m.ph:'';if(ph!==(p.ph||'')){p.ph=ph;setPh(id,ph);links.forEach(x=>x.open&&x.send({t:'ph',l:[[id,ph]]}))}
+    c.pid=id;links.set(id,c);c.send({t:'ph',l:G.players.filter(x=>x.ph).map(x=>[x.id,x.ph])});return push();
   }
   const id=c.pid,r=G.r;if(!id)return;
   if(m.t==='mise'&&r?.st==='mise'&&m.i===G.i&&r.bets[id]==null){r.bets[id]=Math.max(0,Math.min(Math.max(5,pl(id).s),Math.floor(+m.a)||0));if(G.players.filter(p=>links.has(p.id)).every(p=>r.bets[p.id]!=null))askNow(r.bets);else push();return}
@@ -321,7 +370,7 @@ function roue(){const n=ROUE.length,a=360/n,q=d=>[180*Math.sin(d*Math.PI/180),-1
 function drawIntro(P){const d=P.ty==='d',w=!P.ths&&P.k==='b';slots(null);$('hlast').innerHTML='';
   $('hstate').innerHTML=`<div class="first"><div style="font-size:20px;font-weight:600">Round ${G.ri+1} sur ${G.plan.length}</div><div class="big">${esc(P.name)}</div><p style="margin-bottom:0">${d&&w?(P.ch?esc(pl(P.ch)?.n)+' ferme la marche : la musique se choisit sur son téléphone.':'Personne pour choisir : tirez au sort.'):P.ty==='r'&&w?(G.r.spin?'La roue tourne…':'Quelle décennie va sortir ?'):given(P)?'L’artiste est connu, il reste à trouver le titre : 1 point.':RULES[P.ty]||RULES[P.k]}</p></div>${P.ty==='r'?roue():''}`;
   $('hbtn').innerHTML=!w?'<button class="go" data-do="next">Lancer le round</button>':d?'<button data-do="auto">Tirer au sort à sa place</button>':G.r.spin?'':'<button class="go" data-do="spin">Lancer la roue</button>'}
-const RULES={m:'Trois questions. Avant chacune, chacun mise ses points : si c’est juste, il gagne sa mise ; si c’est faux, il la perd.',b:'Buzzez dès que vous reconnaissez : 1 point pour le titre, 1 pour l’artiste.',q:'D’abord des questions à choix, puis des réponses à écrire, et enfin le buzzer : +3 points si c’est juste, −3 si c’est faux.'};
+const RULES={m:'Trois questions. Avant chacune, chacun mise ses points : si c’est juste, il gagne sa mise ; si c’est faux, il la perd.',b:'Buzzez dès que vous reconnaissez : 1 point pour l’artiste, 1 pour le titre.',q:'D’abord des questions à choix, puis des réponses à écrire, et enfin le buzzer : +3 points si c’est juste, −3 si c’est faux.'};
 function give(k,id){const r=G.r,s=G.songs[G.i],p=pl(id);if(!p||r['f'+k]?.n)return;r['f'+k]={x:k==='T'?s.ti:s.ar,n:p.n};p.s++;if(r.last)r.last['ok'+k]=true;if(r.st!=='done'&&r.fT&&r.fA)r.st='done'}
 /* Déroulé automatique d'un morceau : recherche, 3 secondes, extrait, réponse, morceau suivant */
 const MUET='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; // autorise le son sur iPhone dès le clic
@@ -352,17 +401,17 @@ function next(){if(G.r?.st==='intro'&&G.plan[G.ri].k==='b'&&!G.plan[G.ri].ths)re
 setInterval(()=>{if(G?.r?.type){if(G.r.st!=='buzz')$('hbar').style.width=G.r.st==='done'?'0':Math.max(0,(G.r.end-Date.now())/(G.r.tot||TEMPS[G.r.type])*100)+'%'}else if(G?.r)$('hbar').style.width=(G.r.st==='open'||G.r.st==='buzz')&&au.duration?Math.max(0,100-au.currentTime/au.duration*100)+'%':'0'},150);
 
 function drawHost(){
-  const lob=G.phase==='lobby',r=G.r,s=G.songs[G.i];
+  const lob=G.phase==='lobby',r=G.r,s=G.songs[G.i];$('host').className=lob?'':G.phase==='play'?'jeu':'fin';$('hpod').innerHTML=G.phase==='end'?podium(pub(),1):'';
   $('hlobby').hidden=!lob;$('hplay').hidden=G.phase!=='play';$('hend').hidden=G.phase!=='end';
   scores(pub(),G.phase,true);
   if(lob){
-    $('hplayers').innerHTML=pub().map(p=>`<li class="${p.on?'':'off'}"><span>${esc(p.n)}</span><button data-kick="${esc(p.id)}" aria-label="Retirer ${esc(p.n)}">Retirer</button></li>`).join('')||'<li><span>En attente des premiers joueurs…</span></li>';
+    $('hplayers').innerHTML=pub().map(p=>`<li class="${p.on?'':'off'}">${av(p)}<span>${esc(p.n)}</span><button data-kick="${esc(p.id)}" aria-label="Retirer ${esc(p.n)}">Retirer</button></li>`).join('')||'<li><span>En attente des premiers joueurs…</span></li>';
     const tb=t=>`<button data-theme-n="${esc(t)}" aria-pressed="${!G.rt&&G.themes.includes(t)}">${esc(t)}</button>`;
     $('themes').innerHTML=`<button data-rt="1" aria-pressed="${!!G.rt}">Au hasard</button>${Object.keys(THEMES).map(tb).join('')}<span class="soft" style="flex-basis:100%;margin-top:8px">Spécial un artiste</span>${SPE.map(tb).join('')}`;
     $('count').innerHTML=[5,10,15,20].map(n=>`<button data-n="${n}" aria-pressed="${G.n===n}">${n}</button>`).join('');
-    const quiz=G.mode==='quiz',seg=(i,l)=>`<div class="chips">${l.map(n=>`<button data-rn="${i}" data-v="${n}" aria-pressed="${G.ns[i]===n}">${n||'Sans'}</button>`).join('')}</div>`;
+    const quiz=G.mode==='quiz',seg=(i,l,t)=>`<div class="rd"><b>${t}</b><div class="chips">${l.map(n=>`<button data-rn="${i}" data-v="${n}" aria-pressed="${G.ns[i]===n}">${n||'Sans'}</button>`).join('')}</div></div>`;
     $('modes').innerHTML=[['quiz','Soirée quiz'],['solo','Blind test seul']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${G.mode===k}">${t}</button>`).join('');$('solo').hidden=quiz;
-    $('rounds').innerHTML=quiz?`<h3>Blind test surprise : n’importe quelle musique</h3>${seg(0,[0,3,5,8,10])}<h3>Culture générale</h3>${seg(1,[0,5,10,15])}<h3>Blind test à la roue : une décennie au hasard</h3>${seg(2,[0,3,5,8,10])}<h3>Blind test du dernier : il choisit la musique</h3>${seg(3,[0,3,5,8,10])}<h3>Dernier round</h3>${seg(4,[0,5,10,15])}<div class="chips" style="margin-top:10px">${[['?','Surprise : 1 des 3'],['theme','Quiz à thème'],['drap','Drapeaux'],['mise','Tout miser']].map(([k,t])=>`<button data-fin="${k}" aria-pressed="${(G.fin||'?')===k}">${t}</button>`).join('')}</div><h3 ${(G.fin||'?')==='?'||G.fin==='theme'?'':'hidden'}>Si c’est le quiz à thème, lequel ?</h3><div class="chips" ${(G.fin||'?')==='?'||G.fin==='theme'?'':'hidden'}><button data-qth="?" aria-pressed="${G.th==='?'}">Au hasard</button>${finals().map(t=>`<button data-qth="${esc(t)}" aria-pressed="${G.th===t}">${esc(t)}${spent(t)?' (déjà joué)':''}</button>`).join('')}</div>`:'';
+    $('rounds').innerHTML=quiz?`${seg(0,[0,3,5,8,10],'Blind test surprise')}${seg(1,[0,5,10,15],'Culture générale')}${seg(2,[0,3,5,8,10],'La roue des décennies')}${seg(3,[0,3,5,8,10],'Le dernier choisit la musique')}${seg(4,[0,5,10,15],'Dernier round')}<div class="chips" style="margin-top:10px">${[['?','Surprise : 1 des 3'],['theme','Quiz à thème'],['drap','Drapeaux'],['mise','Tout miser']].map(([k,t])=>`<button data-fin="${k}" aria-pressed="${(G.fin||'?')===k}">${t}</button>`).join('')}</div><h3 ${(G.fin||'?')==='?'||G.fin==='theme'?'':'hidden'}>Si c’est le quiz à thème, lequel ?</h3><div class="chips" ${(G.fin||'?')==='?'||G.fin==='theme'?'':'hidden'}><button data-qth="?" aria-pressed="${G.th==='?'}">Au hasard</button>${finals().map(t=>`<button data-qth="${esc(t)}" aria-pressed="${G.th===t}">${esc(t)}${spent(t)?' (déjà joué)':''}</button>`).join('')}</div>`:'';
     const vide=quiz?!G.ns.some(n=>n):!G.themes.length&&!G.rt;$('start').disabled=!links.size||vide;$('start').textContent=!links.size?'En attente d’un joueur':vide?(quiz?'Garde au moins un round':'Choisis au moins un thème'):'Lancer la partie';return;
   }
   if(!r)return;
@@ -372,13 +421,13 @@ function drawHost(){
   if(r.st==='intro')return drawIntro(P);
   if(isQ){slots(null);const d=r.st==='done',on=G.players.filter(p=>links.has(p.id)).length,na=Object.keys(r.ans).length;
     if(r.st==='mise'){$('hstate').innerHTML=`<div class="first"><div style="font-size:20px;font-weight:600">Faites vos jeux ! Catégorie :</div><div class="big">${esc(q.cat||'Culture générale')}</div><p style="margin-bottom:0">${Object.keys(r.bets).length} mise${Object.keys(r.bets).length>1?'s':''} sur ${on}</p></div>`;$('hlast').innerHTML='';$('hbtn').innerHTML='<button data-do="mises">Fermer les mises</button>';return}
-    $('hstate').innerHTML=`<div class="q">${esc(q.q)}</div>${q.img?`<img class="flag" src="${flag(q.img)}" alt="Drapeau à reconnaître">`:''}<p class="soft">${r.bets?'Les mises sont en jeu':`${q.pts} point${q.pts>1?'s':''}${q.k==='z'?' à gagner ou à perdre':''}`}. ${q.k==='z'?'Au buzzer !':d?'':`${na} réponse${na>1?'s':''} sur ${on}`}</p>${q.ch?`<div class="ch">${q.ch.map(c=>`<div class="${d&&c===q.a?'ok':''}">${esc(c)}</div>`).join('')}</div>`:d?`<div class="first"><div class="big">${esc(q.a)}</div></div>`:''}${r.st==='buzz'?`<div class="first"><div class="big">${esc(pl(r.buzz.id)?.n)}</div>a buzzé, 10 secondes pour répondre</div>`:''}`;
-    $('hlast').innerHTML=d?`<ul>${G.players.filter(p=>r.ans[p.id]!=null||r.bets?.[p.id]).map(p=>`<li><span>${esc(p.n)} : ${esc(q.k==='c'?q.ch[r.ans[p.id]]??'rien':r.ans[p.id]||'rien')}</span>${r.res[p.id]?`<b>+${r.bets?r.bets[p.id]||0:q.pts}</b>`:r.bets?`<b>−${r.bets[p.id]||0}</b>`:q.k==='c'?'':`${r.miss[p.id]?`<b>−${q.pts}</b>`:''}<button data-okq="${esc(p.id)}">Accorder</button>`}</li>`).join('')||'<li><span>Personne n’a répondu.</span></li>'}</ul>`:'';
+    $('hstate').innerHTML=`<div class="q">${esc(q.q)}</div>${q.img?`<img class="flag" src="${flag(q.img)}" alt="Drapeau à reconnaître">`:''}<p class="soft">${r.bets?'Les mises sont en jeu':`${q.pts} point${q.pts>1?'s':''}${q.k==='z'?' à gagner ou à perdre':''}`}. ${q.k==='z'?'Au buzzer !':d?'':`${na} réponse${na>1?'s':''} sur ${on}`}</p>${q.ch?`<div class="ch">${q.ch.map(c=>`<div class="${d&&c===q.a?'ok':''}">${esc(c)}</div>`).join('')}</div>`:d?`<div class="first"><div class="big">${esc(q.a)}</div></div>`:''}${r.st==='buzz'?`<div class="qb">${av(pl(r.buzz.id),'xl')}</div><div class="first"><div class="big">${esc(pl(r.buzz.id)?.n)}</div>a buzzé, 10 secondes pour répondre</div>`:''}`;
+    $('hlast').innerHTML=d?`<ul>${G.players.filter(p=>r.ans[p.id]!=null||r.bets?.[p.id]).map(p=>`<li>${av(p)}<span>${esc(p.n)} : ${esc(q.k==='c'?q.ch[r.ans[p.id]]??'rien':r.ans[p.id]||'rien')}</span>${r.res[p.id]?`<b>+${r.bets?r.bets[p.id]||0:q.pts}</b>`:r.bets?`<b>−${r.bets[p.id]||0}</b>`:q.k==='c'?'':`${r.miss[p.id]?`<b>−${q.pts}</b>`:''}<button data-okq="${esc(p.id)}">Accorder</button>`}</li>`).join('')||'<li><span>Personne n’a répondu.</span></li>'}</ul>`:'';
     $('hbtn').innerHTML=d?`<button class="go" data-do="next">${last?'Voir le classement final':G.i+1<G.nn?'Question suivante':'Round suivant'}</button>${hold?'':'<button data-do="hold">Faire une pause</button>'}`:'';return}
   slots(r);
-  $('hstate').innerHTML=r.st==='buzz'?`<div class="first"><div class="big">${esc(pl(r.buzz.id)?.n)}</div>a buzzé, 15 secondes pour répondre</div>`:`<p style="font-size:20px;font-weight:600">${{load:'On choisit un morceau…',ready:'Attention, ça part !',open:r.over?'Extrait terminé, encore quelques secondes pour buzzer.':'Buzzez dès que vous savez !',done:hold?'En pause.':'Morceau suivant dans un instant…',tap:'Le navigateur attend ton accord pour lancer le son.',fail:'Deezer ne répond pas. Vérifie la connexion.'}[r.st]}</p>`;
+  $('hstate').innerHTML=r.st==='buzz'?`<div class="qb">${av(pl(r.buzz.id),'xl')}</div><div class="first"><div class="big">${esc(pl(r.buzz.id)?.n)}</div>a buzzé, 15 secondes pour répondre</div>`:`<h2 style="margin:14px 0">${{load:'On choisit un morceau…',ready:'Attention, ça part !',open:r.over?'Extrait terminé, encore quelques secondes pour buzzer.':'Buzzez dès que vous savez !',done:hold?'En pause.':'Morceau suivant dans un instant…',tap:'Le navigateur attend ton accord pour lancer le son.',fail:'Deezer ne répond pas. Vérifie la connexion.'}[r.st]}</h2>`;
   const l=r.last;
-  $('hlast').innerHTML=l?`<div class="panel"><b>${esc(pl(l.id)?.n)}</b> a répondu : ${esc(l.ti||'rien')} / ${esc(l.ar||'rien')}${r.st==='done'&&(!r.fT?.n||!r.fA?.n&&!r.fA?.g)?`<p class="soft">Réponse juste mais refusée ?</p><div class="row">${!r.fT?.n?'<button data-give="T">Accorder le titre</button>':''}${!r.fA?.n&&!r.fA?.g?'<button data-give="A">Accorder l’artiste</button>':''}</div>`:''}</div>`:'';
+  $('hlast').innerHTML=l?`<div class="panel"><b>${esc(pl(l.id)?.n)}</b> a répondu : ${esc(l.ar||'rien')} / ${esc(l.ti||'rien')}${r.st==='done'&&(!r.fT?.n||!r.fA?.n&&!r.fA?.g)?`<p class="soft">Réponse juste mais refusée ?</p><div class="row">${!r.fT?.n?'<button data-give="T">Accorder le titre</button>':''}${!r.fA?.n&&!r.fA?.g?'<button data-give="A">Accorder l’artiste</button>':''}</div>`:''}</div>`:'';
   $('hbtn').innerHTML=r.st==='done'?`<button class="go" data-do="next">${last?'Voir le classement final':G.i+1<G.nn?'Morceau suivant':'Round suivant'}</button>${hold?'':'<button data-do="hold">Faire une pause</button>'}<a class="b" target="_blank" rel="noopener" href="${esc(s.link)}">Écouter sur Deezer</a>`:r.st==='tap'?'<button class="go" data-do="tap">Lancer le son</button>':r.st==='fail'?'<button class="go" data-do="retry">Réessayer</button>':r.st==='open'?'<button data-do="reveal">Donner la réponse</button>':'';
 }
 $('host').addEventListener('click',e=>{
@@ -417,8 +466,8 @@ const send=m=>{if(con?.open){con.send(m);return true}net('Connexion perdue, on t
 function joinPeer(){
   net('Connexion à la partie…');peer?.destroy();peer=peerNew();seen=Date.now();
   peer.on('open',()=>{con=peer.connect(PRE+me.code,{reliable:true});
-    con.on('open',()=>{net('');seen=Date.now();con.send({t:'join',id:me.id,n:me.n})});
-    con.on('data',m=>{seen=Date.now();if(m?.t==='ping')con.send({t:'pong'});else if(m?.t==='state'){V=m;drawPlayer()}else if(m?.t==='kick'){me=null;peer.destroy();show('home');net('L’organisateur t’a retiré de la partie.')}})});
+    con.on('open',()=>{net('');seen=Date.now();con.send({t:'join',id:me.id,n:me.n,ph:maPh})});
+    con.on('data',m=>{seen=Date.now();if(m?.t==='ping')con.send({t:'pong'});else if(m?.t==='state'){V=m;drawPlayer()}else if(m?.t==='ph'){m.l.forEach(([i,x])=>setPh(i,x));if(V)visages()}else if(m?.t==='kick'){me=null;peer.destroy();show('home');net('L’organisateur t’a retiré de la partie.')}})});
   peer.on('error',e=>{if(e.type==='peer-unavailable'){net('Partie introuvable. Vérifie le code, ou attends que l’organisateur revienne.');if(!V){me=null;peer.destroy();show('home')}}});
 }
 setInterval(()=>{if(me&&Date.now()-seen>9000)joinPeer()},2000);
@@ -428,10 +477,11 @@ $('fjoin').onsubmit=e=>{e.preventDefault();const n=cut($('name').value,16),code=
 $('buzz').addEventListener('pointerdown',()=>{if(!$('buzz').disabled&&V?.r)send({t:'buzz',i:V.r.i})});
 $('buzz').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&V?.r)send({t:'buzz',i:V.r.i})});
 // iPhone : le clavier ne s'ouvre que pendant un toucher, donc on l'ouvre au moment du buzz
-$('buzz').addEventListener('touchend',()=>{if(mine)$(V.r.fT?'aartist':'atitle').focus();else if(!$('buzz').disabled)$('ghost').focus()});
+const champ=()=>$(V.q||V.r.fA?'atitle':'aartist');
+$('buzz').addEventListener('touchend',()=>{if(mine)champ().focus();else if(!$('buzz').disabled)$('ghost').focus()});
 function answer(){if(!mine)return;mine=false;send({t:'ans',ti:$('atitle').value,ar:$('aartist').value});$('fans').hidden=true;document.activeElement?.blur()}
 $('fans').onsubmit=e=>{e.preventDefault();answer()};
-$('atitle').onkeydown=e=>{if(e.key==='Enter'&&!$('wa').hidden){e.preventDefault();$('aartist').focus()}};
+$('aartist').onkeydown=e=>{if(e.key==='Enter'&&!$('wt').hidden){e.preventDefault();$('atitle').focus()}};
 setInterval(()=>{if(!mine)return;const l=end-Date.now();$('tbar').style.width=Math.max(0,l/(V.r?.type?DQUIZ:DUREE)*100)+'%';if(l<=0)answer()},80);
 
 function sendQ(a){if(!qopen)return;qopen=false;send({t:'q',i:V.r.i,ri:V.rd.i,a})}
@@ -442,10 +492,11 @@ function drawQuiz(r,q){
   const k=V.rd.i+'-'+r.i,d=r.st==='done';$('qbar').parentNode.hidden=r.buzz?.id===me.id;$('pqt').textContent=q.q;$('pimg').hidden=!q.img;if(q.img&&$('pimg').dataset.c!==q.img){$('pimg').dataset.c=q.img;$('pimg').src=flag(q.img)}qend=Date.now()+q.left;
   if(k!==qkey){qkey=k;$('qans').value=''}
   qopen=r.st==='ans'&&q.mine==null;
-  $('pch').innerHTML=(q.ch||[]).map((c,i)=>`<button data-c="${i}" class="${d&&c===q.a?'ok':q.mine===i?'pick':''}" ${qopen?'':'disabled'}>${esc(c)}</button>`).join('');
+  $('pch').innerHTML=(q.ch||[]).map((c,i)=>`<button data-c="${i}" class="${d&&c===q.a?'ok':q.mine===i?d?'ko':'pick':''}" ${qopen?'':'disabled'}>${esc(c)}</button>`).join('');
   if(q.k==='m')$('pch').innerHTML=[...new Set([0,Math.ceil(q.max/4),Math.ceil(q.max/2),q.max])].map(x=>`<button data-m="${x}" class="${q.mine===x?'pick':''}" ${q.mine==null?'':'disabled'}>${x===q.max?'Tout : '+x:x||'Rien'}</button>`).join('');
   $('fq').hidden=!(q.k==='t'&&qopen);
-  $('pqr').innerHTML=d?`<div class="first"><div class="big">${q.ok?'Bien joué !':q.mine==null?'Trop tard':'Raté'}</div>${q.ok?`+${q.pts} point${q.pts>1?'s':''}`:`${q.k==='z'&&q.mine!=null||q.bet?'−'+q.pts+' point'+(q.pts>1?'s':'')+'. ':''}La réponse : ${esc(q.a)}`}</div>`:q.k==='m'&&q.mine!=null?'<p style="text-align:center;font-weight:600">Mise envoyée, la question arrive.</p>':q.mine!=null&&r.st==='ans'?'<p style="text-align:center;font-weight:600">Réponse envoyée, on attend les autres.</p>':'';
+  const t=q.ok?'Bien joué !':q.mine==null?'Trop tard':'Raté',x=q.ok?`+${q.pts} point${q.pts>1?'s':''}`:`${q.k==='z'&&q.mine!=null||q.bet?'−'+q.pts+' point'+(q.pts>1?'s':'')+'. ':''}La réponse : ${esc(q.a)}`;
+  $('pqr').innerHTML=d?q.ch?`<p class="res">${t}${q.ok?'':'.'} ${x}</p>`:`<div class="first"><div class="big">${t}</div>${x}</div>`:q.k==='m'&&q.mine!=null?'<p style="text-align:center;font-weight:600">Mise envoyée, la question arrive.</p>':q.mine!=null&&r.st==='ans'?'<p style="text-align:center;font-weight:600">Réponse envoyée, on attend les autres.</p>':'';
 }
 function paintB(){const r=V?.r;if(!r)return;const w=Math.ceil((cdEnd-Date.now())/1000),can=r.st==='open'&&w<=0&&r.nb>0;$('buzz').disabled=!can;$('btxt').textContent=can?'BUZZ':r.st==='open'&&r.nb<1?'Plus de buzz':r.st==='open'?'Attends '+w+' s':r.st==='buzz'?'Trop tard':r.st==='done'?'Terminé':'Prêt ?'}
 setInterval(paintB,200);
@@ -453,13 +504,13 @@ $('pintro').onclick=e=>{const th=e.target.closest('[data-pk]')?.dataset.pk;if(th
 function drawPlayer(){
   const r=V.r,m=V.players.find(p=>p.id===me.id);if(!m)return;
   $('pscore').textContent=V.phase==='lobby'?'':m.s+' pt'+(m.s>1?'s':'');
-  $('plobby').hidden=V.phase!=='lobby';$('pplay').hidden=V.phase!=='play';scores(V.players,V.phase,false);
+  $('plobby').hidden=V.phase!=='lobby';$('pplay').hidden=V.phase!=='play';visages();
   if(!r){mine=qopen=false;$('fans').hidden=true;return}
   const q=V.q,inr=r.st==='intro';$('pround').textContent=(V.rd.n>1?`Round ${V.rd.i+1}, ${V.rd.t}. `:'')+(inr?'':`${q?'Question':'Morceau'} ${r.i+1} sur ${r.n}`+(q&&q.k!=='m'?`, ${q.pts} point${q.pts>1?'s':''}`:''));slots(q||inr?null:r);
   $('pintro').hidden=!inr;if(inr){const t=V.rd.it||{};$('pintro').innerHTML=`<div class="first"><div style="font-size:20px;font-weight:600">Round ${V.rd.i+1} sur ${V.rd.n}</div><div class="big">${esc(V.rd.t)}</div><p style="margin-bottom:0">${t.opts?'Tu fermes la marche : à toi de choisir la musique !':t.tourne?'La roue tourne, regarde l’écran principal !':t.ty==='d'&&!t.ok?esc(t.ch||'Le dernier')+' choisit la musique…':t.ty==='r'&&!t.ok?'Une roue va choisir la décennie.':'L’organisateur va lancer le round.'}</p></div>${t.opts?`<div class="chips" style="margin-top:16px">${t.opts.map(o=>`<button data-pk="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}`}
   $('pq').hidden=!q;if(q)drawQuiz(r,q);else qopen=false;$('latitle').textContent=q?'Ta réponse':'Titre de la chanson';
   const my=r.buzz?.id===me.id;
-  if(my&&!mine){mine=true;end=Date.now()+r.buzz.left;$('atitle').value=$('aartist').value='';$('wt').hidden=!!r.fT;$('wa').hidden=!!r.fA||!!q;$('fans').hidden=false;$(r.fT?'aartist':'atitle').focus();navigator.vibrate?.(120)}
+  if(my&&!mine){mine=true;end=Date.now()+r.buzz.left;$('atitle').value=$('aartist').value='';$('wt').hidden=!!r.fT;$('wa').hidden=!!r.fA||!!q;$('fans').hidden=false;champ().focus();navigator.vibrate?.(120)}
   if(!my){mine=false;$('fans').hidden=true;if(r.st!=='open')$('ghost').blur()}
   $('buzz').hidden=my||inr||(q&&(q.k!=='z'||r.st==='done'));$('pmsg').hidden=my||inr||(q&&(q.k!=='z'||r.st==='done'));
   cdEnd=Date.now()+(r.cd||0);paintB();
@@ -467,6 +518,14 @@ function drawPlayer(){
   $('pmsg').textContent=r.st==='buzz'?r.buzz.n+' est en train de répondre…':r.st==='done'?res:r.st!=='open'?'La musique arrive.':res+(q?'':r.fT?'Reste l’artiste !':r.fA?'Reste le titre !':'')+(r.nb===1?' Il te reste 1 buzz.':'');
 }
 
+/* Photo du joueur */
+let maPh=okPh(mem.get('photo'))?mem.get('photo'):'';
+function drawPh(){$('lph').className='photo'+(maPh?' ok':'');$('phv').innerHTML=maPh?`<img src="${maPh}" alt="Ta photo">`:'<svg viewBox="0 0 24 24" width="32" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8H7L9 5H15L17 8H21V19H3Z"/><circle cx="12" cy="13" r="3.6"/></svg>';$('phm').textContent=maPh?'Touche ta photo pour la changer.':'Touche le rond pour ajouter ta photo.';$('phx').hidden=!maPh;mem.set('photo',maPh)}
+$('ph').onchange=e=>{const f=e.target.files[0],u=f&&URL.createObjectURL(f),i=new Image();e.target.value='';if(!f)return;
+  i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.naturalWidth,i.naturalHeight);c.width=c.height=200;c.getContext('2d').drawImage(i,(i.naturalWidth-s)/2,(i.naturalHeight-s)*.4,s,s,0,0,200,200);maPh=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);net('');drawPh()};
+  i.onerror=()=>net('Cette photo ne s’ouvre pas. Essaie avec une autre.');i.src=u};
+$('phx').onclick=()=>{maPh='';drawPh()};drawPh();
+const visages=()=>{const p=V.players.find(x=>x.id===me.id);$('pav').innerHTML=av(p,'n');$('pl').innerHTML=V.phase==='lobby'?V.players.map(p=>`<li class="${p.on?'':'off'}">${av(p)}<span>${esc(p.n)}</span><b>${p.on?'prêt':'parti'}</b></li>`).join(''):'';$('pend').innerHTML=V.phase==='end'?podium(V.players):'';scores(V.players,V.phase,false)};
 $('name').value=mem.get('name')||'';$('code').value=/^#[A-Za-z]{4}$/.test(location.hash)?location.hash.slice(1).toUpperCase():'';
 $('resume').hidden=!mem.get('host');
 if(!window.Peer)net('Le jeu n’a pas pu se charger. Vérifie ta connexion et recharge la page.');
