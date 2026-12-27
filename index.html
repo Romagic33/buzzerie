@@ -116,7 +116,7 @@ li button{min-height:44px;padding:6px 14px}.off{opacity:.5}.soft{color:#cfd7ff;f
 <script src="questions.js"></script>
 <script>
 {
-const DUREE=15000, DQUIZ=10000, APRES=10000, ATTENTE=5000, SUITE=8000, PRE='btpotes-v2-'; // temps pour répondre, temps après la fin de l'extrait, pause entre deux morceaux
+const DUREE=15000, DQUIZ=10000, APRES=10000, ATTENTE=7000, MAXB=2, SUITE=8000, PRE='btpotes-v2-'; // temps pour répondre, temps après la fin de l'extrait, pause entre deux morceaux
 const $=i=>document.getElementById(i), all=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cut=(s,n)=>String(s??'').trim().slice(0,n);
@@ -147,14 +147,24 @@ function scores(pl,phase,host){all('[data-scores]').forEach(d=>d.innerHTML=phase
 
 /* ---------- Musique : un artiste au hasard, puis un de ses titres les plus écoutés ---------- */
 const THEMES={
+"1900 à 1949":["Félix Mayol","Enrico Caruso","Mistinguett","Maurice Chevalier","Joséphine Baker","Fréhel","Damia","Berthe Sylva","Charles Trenet","Tino Rossi","Édith Piaf","Jean Sablon","Ray Ventura","Rina Ketty","Lucienne Boyer","Fernandel","Django Reinhardt","Louis Armstrong","Glenn Miller","Duke Ellington","Ella Fitzgerald","Billie Holiday","Bing Crosby","The Andrews Sisters","Yves Montand","Georges Guétary"],
+"Années 50":["Elvis Presley","Chuck Berry","Little Richard","Buddy Holly","Jerry Lee Lewis","Bill Haley","Ray Charles","The Platters","Frank Sinatra","Dean Martin","Nat King Cole","Paul Anka","Ritchie Valens","Fats Domino","Georges Brassens","Gilbert Bécaud","Charles Aznavour","Henri Salvador","Boris Vian","Dalida","Luis Mariano","Bourvil","Annie Cordy","Yves Montand","Harry Belafonte"],
+"Années 60":["The Beatles","The Rolling Stones","The Beach Boys","The Doors","Aretha Franklin","Otis Redding","James Brown","The Supremes","Nancy Sinatra","The Animals","The Kinks","The Mamas & The Papas","Simon & Garfunkel","Bob Dylan","Jimi Hendrix","Sylvie Vartan","Françoise Hardy","Sheila","Eddy Mitchell","Richard Anthony","Jacques Dutronc","Claude François","Salvatore Adamo","Nino Ferrer","Hugues Aufray","Joe Dassin","France Gall","Brigitte Bardot","Johnny Hallyday"],
+"Années 70":["ABBA","Bee Gees","Stevie Wonder","Elton John","David Bowie","Led Zeppelin","Pink Floyd","Eagles","Fleetwood Mac","Bob Marley & The Wailers","Donna Summer","Gloria Gaynor","Boney M.","Village People","Supertramp","Blondie","Patrick Juvet","Michel Fugain","Michel Delpech","Gérard Lenorman","Mike Brant","Carlos","Plastic Bertrand","Véronique Sanson","Michel Polnareff","Maxime Le Forestier","Alain Souchon","Claude François"],
 "Années 80":["Michael Jackson","Madonna","Queen","Prince","a-ha","Depeche Mode","The Cure","U2","Eurythmics","Cyndi Lauper","Wham!","Duran Duran","Toto","Kim Wilde","Bonnie Tyler","Police","Tears for Fears","Indochine","Téléphone","Jean-Jacques Goldman","Mylène Farmer","France Gall","Daniel Balavoine","Desireless","Début de Soirée","Images","Gold","Les Rita Mitsouko","Jeanne Mas","Partenaire Particulier"],
 "Années 90":["Nirvana","Oasis","Spice Girls","Backstreet Boys","Céline Dion","Whitney Houston","The Cranberries","Red Hot Chili Peppers","Radiohead","Blur","Ace of Base","Haddaway","Dr. Alban","Eiffel 65","Aqua","Corona","Gala","No Doubt","Alanis Morissette","R.E.M.","2 Be 3","Worlds Apart","Ophélie Winter","Larusso","Zebda","Manau","MC Solaar","IAM","Khaled","Pascal Obispo"],
 "Années 2000":["Britney Spears","Beyoncé","Eminem","Coldplay","The Black Eyed Peas","Shakira","Rihanna","Lady Gaga","Kylie Minogue","Linkin Park","Muse","Gorillaz","The White Stripes","Evanescence","Avril Lavigne","50 Cent","OutKast","Nelly Furtado","Justin Timberlake","The Killers","Amy Winehouse","Las Ketchup","O-Zone","Lorie","Diam's","Superbus","Kyo","Tryo","Sinsemilia","Christophe Maé"],
-"De 2010 à maintenant":["Bruno Mars","Ed Sheeran","Adele","Katy Perry","Stromae","Taylor Swift","Dua Lipa","The Weeknd","Billie Eilish","Harry Styles","Ariana Grande","Imagine Dragons","Maroon 5","Avicii","Pharrell Williams","Sia","Justin Bieber","Miley Cyrus","Lana Del Rey","Angèle","Orelsan","Vianney","Louane","Christine and the Queens","Clara Luciani","Aya Nakamura","Sabrina Carpenter","Rosalía","Bad Bunny","Juliette Armanet"],
+"Années 2010":["Bruno Mars","Ed Sheeran","Adele","Katy Perry","Stromae","Taylor Swift","Dua Lipa","The Weeknd","Billie Eilish","Harry Styles","Ariana Grande","Imagine Dragons","Maroon 5","Avicii","Pharrell Williams","Sia","Justin Bieber","Miley Cyrus","Lana Del Rey","Angèle","Orelsan","Vianney","Louane","Christine and the Queens","Clara Luciani","Aya Nakamura","Sabrina Carpenter","Rosalía","Bad Bunny","Juliette Armanet"],
+"Années 2020":["Billie Eilish","Dua Lipa","The Weeknd","Harry Styles","Olivia Rodrigo","Doja Cat","Sabrina Carpenter","Chappell Roan","Måneskin","Miley Cyrus","Tate McRae","Teddy Swims","Benson Boone","Lola Young","Gracie Abrams","ROSÉ","Clara Luciani","Pierre de Maere","Santa","Zaho de Sagazan","Pomme","Gazo","Ninho","PLK","Aya Nakamura","Helena","Adèle Castillon","Theodora"],
 "Variété française":["Johnny Hallyday","Claude François","Michel Sardou","Joe Dassin","Jacques Brel","Édith Piaf","Charles Aznavour","Renaud","Francis Cabrel","Alain Souchon","Laurent Voulzy","Michel Berger","Véronique Sanson","Serge Gainsbourg","Jacques Dutronc","Françoise Hardy","Dalida","Mike Brant","Michel Polnareff","Michel Delpech","Patrick Bruel","Florent Pagny","Zazie","Calogero","Bénabar","Garou","Jean-Jacques Goldman","France Gall","Hugues Aufray","Nino Ferrer"],
 "Rap français":["IAM","Suprême NTM","MC Solaar","Booba","Rohff","Diam's","Orelsan","Nekfeu","PNL","Jul","SCH","Ninho","Damso","Soprano","Sniper","113","Oxmo Puccino","Fonky Family","Sexion d'Assaut","Maître Gims","Black M","Bigflo & Oli","Lomepal","Vald","Niska","Kaaris","SDM","Gazo","Tiakola","Doc Gynéco"],
 "Rock":["Queen","AC/DC","Led Zeppelin","The Rolling Stones","The Beatles","Pink Floyd","Guns N' Roses","Metallica","Nirvana","Deep Purple","Aerosmith","Bon Jovi","Scorpions","Dire Straits","The Doors","David Bowie","Foo Fighters","Green Day","The Offspring","Arctic Monkeys","Franz Ferdinand","Rage Against the Machine","System of a Down","Iron Maiden","Kiss","ZZ Top","Bruce Springsteen","Supertramp","Noir Désir","Trust"],
-"Spécial fête":["Daft Punk","David Guetta","Bob Sinclar","Martin Solveig","ABBA","Boney M.","Village People","Gloria Gaynor","Earth, Wind & Fire","Bee Gees","Kool & The Gang","Chic","Donna Summer","Gipsy Kings","Patrick Sébastien","Magic System","LMFAO","Pitbull","Calvin Harris","Swedish House Mafia","Cassius","Modjo","Stardust","Justice","Yelle","Collectif Métissé","Lou Bega","Ricky Martin","Jennifer Lopez","Luis Fonsi"]};
+"Spécial fête":["Daft Punk","David Guetta","Bob Sinclar","Martin Solveig","ABBA","Boney M.","Village People","Gloria Gaynor","Earth, Wind & Fire","Bee Gees","Kool & The Gang","Chic","Donna Summer","Gipsy Kings","Patrick Sébastien","Magic System","LMFAO","Pitbull","Calvin Harris","Swedish House Mafia","Cassius","Modjo","Stardust","Justice","Yelle","Collectif Métissé","Lou Bega","Ricky Martin","Jennifer Lopez","Luis Fonsi"],
+"Disco et funk":["Chic","Kool & The Gang","Earth, Wind & Fire","Donna Summer","Gloria Gaynor","Sister Sledge","The Jacksons","Diana Ross","KC & The Sunshine Band","Barry White","Imagination","Shalamar","Cerrone","Patrick Hernandez","Ottawan","The Trammps","Anita Ward","Lipps Inc.","Rick James","Cameo"],
+"R&B et rap US":["Beyoncé","Rihanna","Usher","Alicia Keys","Destiny's Child","TLC","Mariah Carey","Eminem","50 Cent","Dr. Dre","Snoop Dogg","2Pac","The Notorious B.I.G.","Jay-Z","Kanye West","Kendrick Lamar","Drake","Missy Elliott","OutKast","Coolio","Fugees","Nelly","Chris Brown","Ne-Yo"],
+"Électro":["Daft Punk","Justice","David Guetta","Martin Garrix","Avicii","Calvin Harris","The Chemical Brothers","The Prodigy","Fatboy Slim","Moby","Kavinsky","Gigi D'Agostino","Robert Miles","Faithless","Swedish House Mafia","Major Lazer","Skrillex","DJ Snake","Petit Biscuit","Kungs","Ofenbach","Bon Entendeur","Jean-Michel Jarre","Kraftwerk"],
+"Reggae et soleil":["Bob Marley & The Wailers","Jimmy Cliff","UB40","Alpha Blondy","Tiken Jah Fakoly","Shaggy","Sean Paul","Inner Circle","Tryo","Pierpoljak","Raggasonic","Kassav'","Magic System","Compay Segundo","Manu Chao","Gipsy Kings","Kaoma","Shakira","Santana","Peter Tosh"]};
+const NOEL=/no[eë]l|christmas|santa claus|sapin|jingle|xmas|divin enfant|snowman|yule|let it snow|winter wonderland/i; // sinon décembre ne donne que ça
 /* Thèmes autour d'un seul artiste : l'artiste est donné, on cherche le titre */
 const SPE=["Johnny Hallyday","Jean-Jacques Goldman","Céline Dion","Michael Jackson","Queen","ABBA","Mylène Farmer","Indochine","Stromae","Daft Punk","Renaud","Rihanna","Madonna","Claude François"];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -174,8 +184,8 @@ async function findSong(){
     const th=rnd(ths),one=SPE.includes(th),tous=one?[th]:THEMES[th]||[],neufs=tous.filter(a=>!used.has(a)),name=rnd(one||!neufs.length?tous:neufs);if(!name)continue;used.add(name);
     try{
       const a=(await dz('search/artist?limit=8&q='+encodeURIComponent(name))).data?.filter(x=>norm(x.name)===norm(name)).sort((x,y)=>y.nb_fan-x.nb_fan)[0];if(!a)continue;
-      const all=(await dz('artist/'+a.id+'/top?limit='+(one?50:12))).data||[],ok=all.filter(t=>t.preview&&t.artist?.id===a.id&&!/\b(live|karaoke|remix|instrumental)\b/i.test(t.title)&&!G.songs.some(x=>x.id===t.id));
-      const fresh=ok.filter(t=>!old.includes(t.id)).slice(0,one?30:8),l=fresh.length?fresh:ok;if(!l.length)continue;
+      const all=(await dz('artist/'+a.id+'/top?limit='+(one?50:30))).data||[],ok=all.filter(t=>t.preview&&t.artist?.id===a.id&&!/\b(live|karaoke|remix|instrumental)\b/i.test(t.title)&&!NOEL.test(t.title)&&!G.songs.some(x=>x.id===t.id));
+      const fresh=ok.filter(t=>!old.includes(t.id)).slice(0,one?30:10),l=fresh.length?fresh:ok;if(!l.length)continue;
       const t=l[Math.floor(Math.random()*l.length)];mem.set('old',[t.id,...old].slice(0,300));
       return{id:t.id,ti:tidy(t.title_short||t.title),ar:t.artist.name,ar0:name,alt:(t.contributors||[]).map(c=>c.name).filter(n=>n!==t.artist.name),link:'https://www.deezer.com/track/'+(+t.id)};
     }catch(e){if(++err>2)throw e}
@@ -224,7 +234,7 @@ const save=()=>mem.set('host',G);
 function stateFor(id){
   const r=G.r;
   return{t:'state',phase:G.phase,players:pub(),rd:r&&{t:G.plan[G.ri].name,i:G.ri,n:G.plan.length},q:r?.type?quizFor(id,r):null,
-    r:r&&{type:r.type,i:G.i,n:G.nn,st:r.st,fT:r.fT,fA:r.fA,cd:Math.max(0,(r.cd[id]||0)-Date.now()),buzz:r.buzz&&{id:r.buzz.id,n:pl(r.buzz.id)?.n,left:Math.max(0,r.buzz.end-Date.now())},last:r.last&&{n:pl(r.last.id)?.n,ti:r.last.ti,ar:r.last.ar,okT:r.last.okT,okA:r.last.okA}}};
+    r:r&&{type:r.type,i:G.i,n:G.nn,st:r.st,fT:r.fT,fA:r.fA,nb:MAXB-(r.nb?.[id]||0),cd:Math.max(0,(r.cd[id]||0)-Date.now()),buzz:r.buzz&&{id:r.buzz.id,n:pl(r.buzz.id)?.n,left:Math.max(0,r.buzz.end-Date.now())},last:r.last&&{n:pl(r.last.id)?.n,ti:r.last.ti,ar:r.last.ar,okT:r.last.okT,okA:r.last.okA}}};
 }
 function quizFor(id,r){const q=G.qs[G.i],d=r.st==='done';return{k:q.k,q:q.q,ch:q.ch,pts:q.pts,left:r.st==='ans'||r.st==='open'?Math.max(0,r.end-Date.now()):0,tot:TEMPS[q.k],mine:r.ans[id]??null,a:d?q.a:null,ok:d?!!r.res[id]:null}}
 function push(){save();links.forEach((c,id)=>{if(c.open)c.send(stateFor(id))});drawHost()}
@@ -233,7 +243,7 @@ function beep(f){try{const c=beep.c??=new AudioContext(),o=c.createOscillator(),
 function hostStart(old){
   const A='ABCDEFGHJKLMNPRSTUVWXYZ';
   G=old||{code:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(''),phase:'lobby',players:[],songs:[],i:0,r:null,mode:'quiz',ns:[8,10,8,10],th:'Cinéma et séries',n:10,themes:['Années 80','Années 2000','Variété française']};
-  G.ns??=[8,10,8,10];G.mode??='quiz';G.th??='Cinéma et séries';G.used??=[];loadNet();if(G.phase==='play'&&!G.plan){G.phase='lobby';G.r=null}
+  G.ns??=[8,10,8,10];G.mode??='quiz';G.th??='Cinéma et séries';G.used??=[];G.themes=G.themes.filter(t=>THEMES[t]||SPE.includes(t));loadNet();if(G.phase==='play'&&!G.plan){G.phase='lobby';G.r=null}
   show('host');awake();
   const url=location.href.split('#')[0]+'#'+G.code;
   $('hcode').textContent=G.code;$('hurl').textContent=url;
@@ -259,19 +269,20 @@ function onMsg(c,m){
   }
   const id=c.pid,r=G.r;if(!id)return;
   if(m.t==='q'&&r?.st==='ans'&&m.i===G.i&&m.ri===G.ri&&r.ans[id]==null){r.ans[id]=G.qs[G.i].k==='c'?Math.max(0,Math.min(3,+m.a||0)):cut(m.a,80);if(G.players.filter(p=>links.has(p.id)).every(p=>r.ans[p.id]!=null))closeQ();else push();return}
-  if(m.t==='buzz'&&r?.st==='open'&&m.i===G.i&&!(r.cd[id]>Date.now())){
-    au.pause();clearTimeout(tEnd);r.rest=r.end-Date.now();r.st='buzz';r.last=null;r.buzz={id,end:Date.now()+(r.type?DQUIZ:DUREE)};beep(220);clearTimeout(to);to=setTimeout(()=>judge(id,'',''),(r.type?DQUIZ:DUREE)+1500);push();
+  if(m.t==='buzz'&&r?.st==='open'&&m.i===G.i&&!(r.cd[id]>Date.now())&&(r.nb?.[id]||0)<MAXB){
+    (r.nb??={})[id]=(r.nb[id]||0)+1;au.pause();clearTimeout(tEnd);r.rest=r.end-Date.now();r.st='buzz';r.last=null;r.buzz={id,end:Date.now()+(r.type?DQUIZ:DUREE)};beep(220);clearTimeout(to);to=setTimeout(()=>judge(id,'',''),(r.type?DQUIZ:DUREE)+1500);push();
   }
   else if(m.t==='ans'&&r?.st==='buzz'&&r.buzz.id===id)judge(id,cut(m.ti,80),cut(m.ar,80));
 }
+const epuise=()=>G.players.filter(p=>links.has(p.id)).every(p=>(G.r.nb?.[p.id]||0)>=MAXB); // plus personne ne peut buzzer
 function judge(id,ti,ar){
   const r=G.r,s=G.songs[G.i];if(r?.st!=='buzz'||r.buzz.id!==id)return;clearTimeout(to);
   if(r.type)return judgeQ(id,ti);
   const okT=!r.fT&&good(ti,s.ti,false),okA=!r.fA&&[s.ar,...s.alt].some(a=>good(ar,a,true));
   r.buzz=null;r.st='open';r.last={id,ti,ar,okT,okA};
   if(okT)give('T',id);if(okA)give('A',id);
-  r.cd[id]=Date.now()+ATTENTE; // celui qui a répondu attend 5 secondes avant de rebuzzer
-  beep(okT||okA?880:130);if(r.st==='done')finish();else resume();push();
+  r.cd[id]=Date.now()+ATTENTE; // celui qui a répondu attend avant de rebuzzer
+  beep(okT||okA?880:130);if(r.st==='done')finish();else if(epuise())return reveal();else resume();push();
 }
 const rightQ=(q,x)=>[q.a,...q.alt].some(a=>good(x,a,false));
 function win(id){const r=G.r,p=pl(id);if(p&&!r.res[id]){r.res[id]=true;p.s+=G.qs[G.i].pts}}
@@ -280,7 +291,7 @@ function endQ(){const r=G.r;clearTimeout(tEnd);r.st='done';beep(Object.keys(r.re
 function judgeQ(id,x){const r=G.r,q=G.qs[G.i];r.buzz=null;r.ans[id]=x;r.last={id,ti:x,ar:'',okT:rightQ(q,x),okA:false};
   if(r.last.okT){win(id);return endQ()}
   r.cd[id]=Date.now()+ATTENTE;r.miss[id]=1;const p=pl(id);if(p)p.s-=q.pts;
-  beep(130);r.st='open';const t=Math.max(6000,r.rest||0);r.end=Date.now()+t;tEnd=setTimeout(()=>{if(G.r===r&&r.st==='open')endQ()},t);push()}
+  beep(130);if(epuise())return endQ();r.st='open';const t=Math.max(6000,r.rest||0);r.end=Date.now()+t;tEnd=setTimeout(()=>{if(G.r===r&&r.st==='open')endQ()},t);push()}
 function askQ(){stop();const q=G.qs[G.i],r=G.r={type:q.k,st:q.k==='z'?'open':'ans',fT:null,fA:null,buzz:null,cd:{},miss:{},last:null,over:true,ans:{},res:{},end:Date.now()+TEMPS[q.k]};beep(660);
   tEnd=setTimeout(()=>{if(G.r!==r)return;if(r.st==='ans')closeQ();else if(r.st==='open')endQ()},TEMPS[q.k]+(q.k==='z'?0:1200));push()}
 /* Enchaînement des rounds */
@@ -404,7 +415,7 @@ function drawQuiz(r,q){
   $('fq').hidden=!(q.k==='t'&&qopen);
   $('pqr').innerHTML=d?`<div class="first"><div class="big">${q.ok?'Bien joué !':q.mine==null?'Trop tard':'Raté'}</div>${q.ok?`+${q.pts} point${q.pts>1?'s':''}`:`${q.k==='z'&&q.mine!=null?'−'+q.pts+' points. ':''}La réponse : ${esc(q.a)}`}</div>`:q.mine!=null&&r.st==='ans'?'<p style="text-align:center;font-weight:600">Réponse envoyée, on attend les autres.</p>':'';
 }
-function paintB(){const r=V?.r;if(!r)return;const w=Math.ceil((cdEnd-Date.now())/1000),can=r.st==='open'&&w<=0;$('buzz').disabled=!can;$('btxt').textContent=can?'BUZZ':r.st==='open'?'Attends '+w+' s':r.st==='buzz'?'Trop tard':r.st==='done'?'Terminé':'Prêt ?'}
+function paintB(){const r=V?.r;if(!r)return;const w=Math.ceil((cdEnd-Date.now())/1000),can=r.st==='open'&&w<=0&&r.nb>0;$('buzz').disabled=!can;$('btxt').textContent=can?'BUZZ':r.st==='open'&&r.nb<1?'Plus de buzz':r.st==='open'?'Attends '+w+' s':r.st==='buzz'?'Trop tard':r.st==='done'?'Terminé':'Prêt ?'}
 setInterval(paintB,200);
 function drawPlayer(){
   const r=V.r,m=V.players.find(p=>p.id===me.id);if(!m)return;
@@ -420,7 +431,7 @@ function drawPlayer(){
   $('buzz').hidden=my||inr||(q&&(q.k!=='z'||r.st==='done'));$('pmsg').hidden=my||inr||(q&&(q.k!=='z'||r.st==='done'));
   cdEnd=Date.now()+(r.cd||0);paintB();
   const l=r.last,res=l?`${l.n} : ${q&&l.okT?'bonne réponse':l.okT&&l.okA?'tout bon, 2 points':l.okT?'le titre est bon':l.okA?'l’artiste est bon':'raté'}. `:'';
-  $('pmsg').textContent=r.st==='buzz'?r.buzz.n+' est en train de répondre…':r.st==='done'?res:r.st!=='open'?'La musique arrive.':res+(q?'':r.fT?'Reste l’artiste !':r.fA?'Reste le titre !':'');
+  $('pmsg').textContent=r.st==='buzz'?r.buzz.n+' est en train de répondre…':r.st==='done'?res:r.st!=='open'?'La musique arrive.':res+(q?'':r.fT?'Reste l’artiste !':r.fA?'Reste le titre !':'')+(r.nb===1?' Il te reste 1 buzz.':'');
 }
 
 $('name').value=mem.get('name')||'';$('code').value=/^#[A-Za-z]{4}$/.test(location.hash)?location.hash.slice(1).toUpperCase():'';
