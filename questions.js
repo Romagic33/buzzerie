@@ -172,7 +172,77 @@ t:[
 ["Qui a écrit l'album « D'eux » ?","Jean-Jacques Goldman","Goldman"]],
 z:[
 ["Quelle chanson de Piaf a-t-elle chantée à l'ouverture des JO de Paris ?","L'Hymne à l'amour"],
-["Quel tube de 1995 commence par « Pour que… » ?","Pour que tu m'aimes encore"]]}
+["Quel tube de 1995 commence par « Pour que… » ?","Pour que tu m'aimes encore"]]},
+
+"Michael Jackson":{c:[
+["Quel est son surnom ?","Le roi de la pop","Le roi du rock","Le prince de la soul","Le parrain du funk"],
+["Quel pas de danse l'a rendu célèbre ?","Le moonwalk","Le twist","Le madison","Le charleston"],
+["Dans quel groupe familial a-t-il débuté ?","Les Jackson 5","Les Bee Gees","Les Temptations","Earth, Wind & Fire"],
+["Quel album contient « Beat It » et « Billie Jean » ?","Thriller","Bad","Dangerous","Off the Wall"],
+["En quelle année est-il mort ?","2009","2007","2011","2013"]],
+t:[
+["Comment s'appelait son célèbre ranch ?","Neverland"],
+["Quelle sœur de Michael est aussi une star de la chanson ?","Janet Jackson","Janet"],
+["Qui a produit l'album « Thriller » avec lui ?","Quincy Jones"]],
+z:[
+["Dans quel clip de 1991 des visages se transforment-ils les uns en les autres ?","Black or White"],
+["Dans quelle chanson affirme-t-il que l'enfant n'est pas de lui ?","Billie Jean"]]},
+
+"Napoléon":{c:[
+["Dans quelle ville est-il né ?","Ajaccio","Bastia","Calvi","Corte"],
+["Sur quelle île est-il mort ?","Sainte-Hélène","L'île d'Elbe","La Corse","Malte"],
+["Qui était sa première épouse ?","Joséphine","Marie-Louise","Eugénie","Marie-Antoinette"],
+["Quelle bataille a-t-il gagnée le 2 décembre 1805 ?","Austerlitz","Wagram","Iéna","Marengo"],
+["En quelle année a-t-il été sacré empereur ?","1804","1799","1802","1807"]],
+t:[
+["Quelle bataille a-t-il perdue en juin 1815 ?","Waterloo"],
+["Dans quel monument parisien se trouve son tombeau ?","Les Invalides","Invalides","Hôtel des Invalides"],
+["Sur quelle île a-t-il été exilé en 1814 ?","L'île d'Elbe","Elbe"]],
+z:[
+["Quelle pierre a été trouvée en Égypte pendant son expédition ?","La pierre de Rosette","Rosette"],
+["Comment s'appelait sa seconde épouse ?","Marie-Louise","Marie-Louise d'Autriche"]]},
+
+"Jean-Paul Belmondo":{c:[
+["Quel était son surnom ?","Bébel","Jeannot","Le Magnifique","Paulo"],
+["Avec quel acteur partage-t-il l'affiche de « Borsalino » ?","Alain Delon","Lino Ventura","Jean Gabin","Jean Rochefort"],
+["Quel film de Godard l'a révélé en 1960 ?","À bout de souffle","Le Mépris","Bande à part","Alphaville"],
+["En quelle année est-il mort ?","2021","2018","2019","2023"],
+["Quel sport pratiquait-il beaucoup dans sa jeunesse ?","La boxe","Le judo","Le tennis","L'escrime"]],
+t:[
+["Dans quel film court-il après sa fiancée enlevée au Brésil ?","L'Homme de Rio"],
+["Quel film de 1981 a pour musique « Chi Mai » d'Ennio Morricone ?","Le Professionnel"],
+["Quelle actrice vend des journaux à ses côtés dans « À bout de souffle » ?","Jean Seberg","Seberg"]],
+z:[
+["Quel film de Claude Lelouch lui a valu un César ?","Itinéraire d'un enfant gâté"],
+["Quel était le métier de son père, Paul Belmondo ?","Sculpteur"]]},
+
+"Coluche":{c:[
+["Quelle association a-t-il créée en 1985 ?","Les Restos du Cœur","Emmaüs","Le Secours populaire","Le Téléthon"],
+["Quel vêtement portait-il sur scène ?","Une salopette","Un smoking","Un kilt","Un imperméable"],
+["Dans quel accident est-il mort ?","Un accident de moto","Un accident de voiture","Un accident d'avion","Un accident de bateau"],
+["Quel film lui a valu le César du meilleur acteur ?","Tchao Pantin","Banzaï","Inspecteur la Bavure","Le Maître d'école"],
+["Quel était son vrai nom ?","Michel Colucci","Michel Berger","Claude Moine","Thierry Colucci"]],
+t:[
+["Avec quel acteur joue-t-il dans « L'Aile ou la Cuisse » ?","Louis de Funès","de Funès","Funès"],
+["Qui a écrit la chanson des Restos du Cœur ?","Jean-Jacques Goldman","Goldman"],
+["En quelle année est-il mort ?","1986"]],
+z:[
+["À quelle élection présidentielle a-t-il voulu se présenter ? Donnez l'année.","1981"],
+["Quel théâtre parisien a-t-il fondé avec Romain Bouteille ?","Le Café de la Gare"]]},
+
+"Leonardo DiCaprio":{c:[
+["Quel film de James Cameron l'a rendu mondialement célèbre ?","Titanic","Avatar","Abyss","Terminator"],
+["Pour quel film a-t-il reçu son premier Oscar du meilleur acteur ?","The Revenant","Aviator","Inception","Django Unchained"],
+["Dans quel film explore-t-il les rêves des autres ?","Inception","Shutter Island","Interstellar","Matrix"],
+["Qui joue-t-il dans « Le Loup de Wall Street » ?","Jordan Belfort","Howard Hughes","Jay Gatsby","Frank Abagnale"],
+["En quelle année a-t-il reçu cet Oscar du meilleur acteur ?","2016","2005","2011","2014"]],
+t:[
+["Quel est le prénom de son personnage dans « Titanic » ?","Jack","Jack Dawson"],
+["Quelle actrice joue Rose à ses côtés ?","Kate Winslet","Winslet"],
+["Dans quel film de Spielberg joue-t-il un faussaire ?","Arrête-moi si tu peux"]],
+z:[
+["Dans quel film de Scorsese enquête-t-il sur une île asile ?","Shutter Island"],
+["Quelle pièce de Shakespeare a-t-il jouée au cinéma en 1996 ?","Roméo et Juliette","Roméo + Juliette"]]}
 };
 
 /* Listes qui servent à fabriquer d'autres questions. Du plus connu au moins connu. m : modèle de question ; n : réponse chiffrée. */
