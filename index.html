@@ -161,6 +161,31 @@ let veille=null;const awake=async()=>{if(veille&&!veille.released)return;try{vei
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if($('home').hidden)awake();verif()});
 addEventListener('pageshow',()=>verif());addEventListener('online',()=>verif());addEventListener('pointerdown',()=>{if($('home').hidden)awake()});
 
+/* ---------- Secours quand le Wi-Fi bloque le lien direct : on passe par un relais internet (MQTT), messages chiffrés entre les deux appareils ---------- */
+const RELAIS=window.RELAIS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],TE=new TextEncoder(),TD=new TextDecoder(),SC=crypto.subtle;
+const colle=(...l)=>{const o=new Uint8Array(l.reduce((n,x)=>n+x.length,0));let i=0;for(const x of l){o.set(x,i);i+=x.length}return o},alea=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sujet=async code=>'buzzerie/'+[...new Uint8Array(await SC.digest('SHA-256',TE.encode('buzzerie '+code)))].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('');
+function mqtt(url,ecoute,cb){ // client MQTT minimal
+  const w=new WebSocket(url,'mqtt'),s=t=>{const b=TE.encode(t);return colle([b.length>>8,b.length&255],b)};w.binaryType='arraybuffer';let buf=new Uint8Array(0),bat,fini=false;
+  const env=(h,...l)=>{const c=colle(...l),t=[];let n=c.length;do{t.push(n%128|(n>127?128:0));n=n>>7}while(n);if(w.readyState===1)w.send(colle([h],t,c))};
+  const fin=()=>{if(!fini){fini=true;o.open=false;clearInterval(bat);try{w.close()}catch{}cb.ferme?.()}},o={open:false,pub:(t,b)=>env(48,s(t),b),close:fin};
+  w.onopen=()=>env(16,s('MQTT'),[4,2,0,60],s('bz'+alea()));w.onclose=w.onerror=fin;
+  w.onmessage=e=>{buf=colle(buf,new Uint8Array(e.data));for(;;){let n=0,i=1,m=1;for(;;i++){if(i>=buf.length)return;n+=(buf[i]&127)*m;m*=128;if(buf[i]<128)break}i++;if(buf.length<i+n)return;const h=buf[0]>>4,p=buf.slice(i,i+n);buf=buf.slice(i+n);
+    if(h===2){if(p[1])return fin();env(130,[0,1],s(ecoute),[0])}else if(h===9){o.open=true;bat=setInterval(()=>env(192),25000);cb.pret(o)}else if(h===3)cb.recu(p.slice(2+p[0]*256+p[1]))}};
+  return o}
+const paire=()=>SC.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']),publique=async k=>new Uint8Array(await SC.exportKey('raw',k.publicKey));
+const secret=async(k,p)=>SC.deriveKey({name:'ECDH',public:await SC.importKey('raw',p,{name:'ECDH',namedCurve:'P-256'},false,[])},k.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+function lien(cle,emet,coupe){let e=Promise.resolve(),d=Promise.resolve();const f={},c={open:true,on:(n,x)=>{f[n]=x},
+  send:m=>{if(!c.open)return;const iv=crypto.getRandomValues(new Uint8Array(12)),j=TE.encode(JSON.stringify(m));e=e.then(async()=>emet(2,colle(iv,new Uint8Array(await SC.encrypt({name:'AES-GCM',iv},cle,j))))).catch(()=>{})},
+  recu:b=>{d=d.then(async()=>f.data?.(JSON.parse(TD.decode(await SC.decrypt({name:'AES-GCM',iv:b.slice(0,12)},cle,b.slice(12)))))).catch(()=>{})},
+  perdu:()=>{if(c.open){c.open=false;f.close?.()}},close:()=>{if(c.open)e.then(()=>{emet(3,[]);coupe?.();c.perdu()})}};return c} // même mode d'emploi qu'une connexion directe
+async function relaisHote(code,accueille){const S=await sujet(code),k=await paire(),pk=await publique(k);
+  RELAIS.forEach(function ouvre(url){const L=new Map(),o=mqtt(url,S+'/h',{pret(){},ferme(){L.forEach(c=>c.perdu());setTimeout(()=>ouvre(url),4000)},
+    async recu(b){const id=TD.decode(b.slice(0,16)),t=b[16],x=b.slice(17);if(!/^[0-9a-f]{16}$/.test(id))return;const emet=(t,y)=>o.pub(S+'/'+id,colle([t],y));
+      if(t===1&&!L.has(id)&&L.size<200){try{const c=lien(await secret(k,x),emet,()=>L.delete(id));L.set(id,c);accueille(c);emet(1,pk)}catch{}}else if(t===2)L.get(id)?.recu(x);else if(t===3){L.get(id)?.perdu();L.delete(id)}}})})}
+async function relaisJoueur(code,ouvert){const S=await sujet(code),k=await paire(),pk=await publique(k);
+  return RELAIS.map(url=>{const id=alea(),moi=TE.encode(id);let c=null;const emet=(t,y)=>o.pub(S+'/h',colle(moi,[t],y)),o=mqtt(url,S+'/'+id,{pret(o){o.pub(S+'/h',colle(moi,[1],pk))},ferme(){c?.perdu()},async recu(b){const x=b.slice(1);if(b[0]===1&&!c){try{c=lien(await secret(k,x),emet,()=>o.close());ouvert(c)}catch{}}else if(b[0]===2)c?.recu(x);else if(b[0]===3)c?.perdu()}});return o})}
+
 /* ---------- Vérification des réponses, tolérante aux fautes ---------- */
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[([].*?[)\]]/g,' ').replace(/\b(feat|ft|featuring)\b.*/,' ').replace(/&|\+/g,' et ').replace(/\band\b/g,'et').replace(/['’]/g,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^(the|le|la|les|l|un|une|a) (?=.)/,'');
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
@@ -357,7 +382,7 @@ function hostStart(old){
   const url=location.href.split('#')[0]+'#'+G.code;
   $('hcode').textContent=G.code;$('hurl').textContent=url;
   try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch{$('qr').hidden=true}
-  hostPeer();save();drawHost();if(G.phase==='play'){unlock();if(G.r?.st==='intro')intro();else if(G.r?.st==='done')next();else round()}
+  hostPeer();relaisHote(G.code,c=>{c.on('data',m=>onMsg(c,m));c.on('close',()=>gone(c))}).catch(()=>{});save();drawHost();if(G.phase==='play'){unlock();if(G.r?.st==='intro')intro();else if(G.r?.st==='done')next();else round()}
 }
 function hostPeer(){
   net('Ouverture de la partie…');peer=peerNew(PRE+G.code);
@@ -375,7 +400,7 @@ function onMsg(c,m){
     const id=cut(m.id,20),n=cut(m.n,16)||'Joueur';if(!/^[a-z0-9]{4,}$/.test(id))return;
     let p=pl(id);if(!p){if(G.players.length>=30)return c.send({t:'plein'});p={id,n,s:0};if(G.eq&&G.phase!=='lobby')p.e=petite();G.players.push(p)}p.n=n;
     const ph=okPh(m.ph)?m.ph:'';if(ph!==(p.ph||'')){p.ph=ph;setPh(id,ph);links.forEach(x=>x.open&&x.send({t:'ph',l:[[id,ph]]}))}
-    c.pid=id;links.set(id,c);c.send({t:'ph',l:G.players.filter(x=>x.ph).map(x=>[x.id,x.ph])});return push();
+    c.pid=id;links.set(id,c);G.players.forEach(x=>x.ph&&c.send({t:'ph',l:[[x.id,x.ph]]}));return push();
   }
   const id=c.pid,r=G.r;if(!id||m.t==='q'&&m.k&&m.k!==G.qs?.[G.i]?.k)return;
   if(G.eq&&m.i===G.i&&(m.t==='mise'&&r?.st==='mise'||m.t==='q'&&m.ri===G.ri&&r?.st==='ans'))return voter(id,m);
@@ -547,13 +572,18 @@ let cdEnd=0,qend=0,qkey='',qopen=false,me=null,con=null,V=null,seen=0,end=0,mine
 const send=m=>{if(con?.open){con.send(m);return true}net('Connexion perdue, on te reconnecte…');verif();return false};
 /* Au retour sur la page (téléphone verrouillé, autre appli), on vérifie tout de suite que la partie répond */
 let essai=0;function verif(){if(G&&peer?.disconnected&&!peer.destroyed)peer.reconnect();if(!me)return;if(!con?.open)return void(Date.now()-essai>4000&&joinPeer());const t=Date.now();con.send({t:'hop'});setTimeout(()=>{if(me&&seen<t&&Date.now()-essai>4000)joinPeer()},2500)}
-const quitte=()=>{me=null;con=null;try{sessionStorage.removeItem('bt-on')}catch{}mem.set('der',null);peer.destroy();show('home')};
+const quitte=()=>{me=null;con=null;try{sessionStorage.removeItem('bt-on')}catch{}mem.set('der',null);tours++;relais.forEach(o=>o.close());relais=[];peer.destroy();show('home')};
+let tours=0,voie='',relais=[];
 function joinPeer(){
-  net('Connexion à la partie…');con=null;essai=Date.now();peer?.destroy();const P=peer=peerNew();seen=Date.now();
-  peer.on('open',()=>{if(P!==peer||!me||con)return;const c=con=peer.connect(PRE+me.code,{reliable:true});con.on('close',()=>{if(con===c&&me){con=null;net('Connexion perdue, on te reconnecte…');setTimeout(()=>{if(me&&!con)joinPeer()},400)}});
-    con.on('open',()=>{net('');seen=Date.now();con.send({t:'join',id:me.id,n:me.n,ph:maPh})});
-    con.on('data',m=>{seen=Date.now();if(m?.t==='ping')con.send({t:'pong'});else if(m?.t==='state'){V=m;drawPlayer()}else if(m?.t==='ph'){m.l.forEach(([i,x])=>setPh(i,x));if(V)visages()}else if(m?.t==='kick'||m?.t==='plein'){quitte();net(m.t==='plein'?'La partie est complète : 30 joueurs maximum.':'L’organisateur t’a retiré de la partie.')}})});
-  peer.on('error',e=>{if(e.type==='peer-unavailable'){net('Partie introuvable. Vérifie le code, ou attends que l’organisateur revienne.');if(!V)quitte()}});
+  net('Connexion à la partie…');const tour=++tours,ici=()=>tour===tours&&!!me;con=null;essai=seen=Date.now();relais.forEach(o=>o.close());relais=[];peer?.destroy();const P=peer=peerNew();let lance=false;
+  const branche=(c,v)=>{
+    c.on('close',()=>{if(con===c&&me){con=null;net('Connexion perdue, on te reconnecte…');setTimeout(()=>{if(me&&!con)joinPeer()},400)}});
+    c.on('data',m=>{if(con!==c)return;seen=Date.now();if(m?.t==='ping')c.send({t:'pong'});else if(m?.t==='state'){V=m;drawPlayer()}else if(m?.t==='ph'){m.l.forEach(([i,x])=>setPh(i,x));if(V)visages()}else if(m?.t==='kick'||m?.t==='plein'){quitte();net(m.t==='plein'?'La partie est complète : 30 joueurs maximum.':'L’organisateur t’a retiré de la partie.')}});
+    const pret=()=>{if(!ici()||con)return c.close();con=c;voie=v;net('');seen=Date.now();c.send({t:'join',id:me.id,n:me.n,ph:maPh})};if(c.open)pret();else c.on('open',pret)};
+  const secours=()=>{if(lance||!ici()||con)return;lance=true;relaisJoueur(me.code,c=>branche(c,'relais')).then(l=>{if(ici())relais=l;else l.forEach(o=>o.close())}).catch(()=>{})};
+  setTimeout(secours,voie==='relais'?0:2500); // le lien direct d'abord, le relais s'il tarde
+  P.on('open',()=>{if(ici()&&!con)branche(P.connect(PRE+me.code,{reliable:true}),'direct')});
+  P.on('error',e=>{if(e.type!=='peer-unavailable'||!ici()||con)return;secours();setTimeout(()=>{if(!ici()||con)return;net('Partie introuvable. Vérifie le code, ou attends que l’organisateur revienne.');if(!V)quitte()},Math.max(1500,6500-Date.now()+essai))});
 }
 setInterval(()=>{if(me&&Date.now()-seen>(con?.open?7000:10000))joinPeer()},2000);
 $('fjoin').onsubmit=e=>{e.preventDefault();const n=cut($('name').value,16),code=$('code').value.trim().toUpperCase();
@@ -629,7 +659,7 @@ $('name').value=mem.get('name')||'';$('code').value=/^#[A-Za-z]{4}$/.test(locati
 try{const c=sessionStorage.getItem('bt-on');if(c&&window.Peer&&$('name').value&&$('code').value===c)$('fjoin').requestSubmit()}catch{}
 $('resume').hidden=!mem.get('host');
 if(!window.Peer)net('Le jeu n’a pas pu se charger. Vérifie ta connexion et recharge la page.');
-window.__good=good;window.__trahit=trahit;window.__quiz=pickQs;
+window.__good=good;window.__voie=()=>voie;window.__trahit=trahit;window.__quiz=pickQs;
 }
 </script>
 </body>
